@@ -12,6 +12,65 @@
 \usepackage{cancel}
 \usepackage{booktabs}
 \usepackage{enumitem} % Opciones de la lista de consignas de tension.
+\usepackage{tikz} % Diagramas LTI con entradas de tension prima.
+
+% #1=0: modelo reducido; #1=1: modelo aumentado con entrada independiente d.
+\newcommand{\diagramaLTI}[1]{%
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,
+    bloque/.style={draw,fill=white,minimum height=0.9cm,minimum width=1.35cm},
+    suma/.style={draw,circle,inner sep=2pt},font=\small]
+    \node (vq) at (0,0) {$v'^{r}_{qs}$};
+    \node[suma] (sq) at (1.3,0) {$\Sigma$};
+    \node[bloque] (elec) at (3,0) {$\dfrac{1}{L_qs+R_s^\ell}$};
+    \node[bloque] (kt) at (5.3,0) {$\dfrac{3}{2}P_p\lambda_m^{'r}$};
+    \node[suma] (sm) at (7.1,0) {$\Sigma$};
+    \node[bloque] (mec) at (8.8,0) {$\dfrac{1}{J_{eq}s+b_{eq}}$};
+    \node[bloque] (int) at (11.2,0) {$\dfrac{1}{s}$};
+    \node (theta) at (12.8,0) {$\theta_m$};
+    \draw[->] (vq)--node[above] {$+$}(sq);
+    \draw[->] (sq)--(elec);
+    \draw[->] (elec)--node[above] {$i^r_{qs}$}(kt);
+    \draw[->] (kt)--node[above] {$+$}(sm);
+    \draw[->] (sm)--(mec);
+    \draw[->] (mec)--node[above] {$\omega_m$}(int);
+    \draw[->] (int)--(theta);
+    \node (w) at (7.1,1.4) {$w=T_{dl}/r+(k_lg/r)\sin(\theta_m/r)$};
+    \draw[->] (w)--node[right] {$-$}(sm);
+    \node[bloque] (ke) at (5.3,-1.65) {$P_p\lambda_m^{'r}$};
+    \draw[->] (9.9,0)|-(ke);
+    \draw[->] (ke)-|(sq) node[pos=0.94,left] {$-$};
+    \node[bloque,minimum width=5.5cm] (term) at (8.8,-4.1)
+        {$C_{ts}\dot T_s^\circ=P_J-\dfrac{T_s^\circ-T_{amb}^\circ}{R_{ts-amb}}$};
+    \node (temp) at (12.8,-4.1) {$T_s^\circ$};
+    \draw[->] (term)--(temp);
+    \node (amb) at (8.8,-5.3) {$T_{amb}^\circ$};
+    \draw[->] (amb)--(term);
+    \ifnum#1=1
+        \node (vd) at (0,-3) {$v'^{r}_{ds}$};
+        \node[bloque] (directo) at (3,-3) {$\dfrac{1}{L_ds+R_s^\ell}$};
+        \node (id) at (5.3,-3) {$i^r_{ds}$};
+        \draw[->] (vd)--(directo);
+        \draw[->] (directo)--(id);
+        \node[bloque,font=\scriptsize,minimum width=3cm] (joule) at (3.8,-4.5)
+            {$P_J=\dfrac{3}{2}R_s^\ell[(i^r_{qs})^2+(i^r_{ds})^2]$};
+        \draw[->] (id)--(joule.north east);
+    \else
+        \node[bloque,font=\scriptsize,minimum width=3cm] (joule) at (3.8,-4.5)
+            {$P_J=\dfrac{3}{2}R_s^\ell(i^r_{qs})^2$};
+        \node at (3.8,-3) {$v'^{r}_{ds}=0,\quad i^r_{ds}(0)=0$};
+    \fi
+    \draw[->] (4.1,0)--(4.1,-2.2)--(2,-2.2)|-(joule.west);
+    \draw[->] (joule.east)--(term.west);
+\end{tikzpicture}%
+}}
+
+% Usar el encabezado general tambien en la primera pagina, conservando su pie.
+\fancypagestyle{firstpage}{%
+    \fancyfoot[C]{%
+        \fontsize{8}{10}\selectfont\textcolor{darkgray}{\thepage}%
+    }
+}
 
 \renewcommand{\figurename}{Figura}
 \captionsetup[figure]{width=0.9\linewidth,skip=6pt}
@@ -429,6 +488,8 @@ El sistema del Inversor trifásico de 4 cuadrantes (regenerativo), consiste en u
 
 Se asume inicialmente el Modulador de tensión trifásico (vectorial) sin límite de tensión, con respuesta ideal $G(s) \equiv 1$ (filtro “pasatodo”, ganancia unitaria y ancho de banda “infinito”). En un estudio posterior, esta hipótesis será modificada.
 
+Se adopta un modelo simplificado de las tensiones aplicadas al motor por el inversor PWM, obtenido al truncar su representación en serie de Fourier y conservar únicamente la componente fundamental sinusoidal. Se omiten los armónicos asociados a la conmutación y, por lo tanto, el rizado (\textit{ripple}) de tensión y de corriente debido a dicha conmutación.
+
 Las ecuaciones que modelan este sistema son:
 
 \begin{align}
@@ -483,7 +544,7 @@ Para la medición y acondicionamiento de las señales de realimentación indispe
 
 En la década de 1920, R.H. Park introdujo una nueva forma de analizar máquinas eléctricas: formuló un cambio de variables que reemplaza, de forma efectiva, las variables asociadas a los devanados del estator de una máquina síncrona por variables asociadas a devanados ficticios que rotan a la velocidad angular eléctrica del rotor.
 
-La transformada de Park tiene la propiedad única de eliminar las inductancias dependientes de la posición del rotor en las ecuaciones de tensión de las máquinas síncronas, las cuales surgen debido a circuitos eléctricos con movimiento relativo entre sí y a circuitos con diferentes valores de reluctancia magnética.
+Al expresar las variables en un marco solidario al rotor, la transformada de Park permite eliminar la dependencia explícita de las inductancias respecto de la posición del rotor en las ecuaciones de tensión de la máquina síncrona. Esta dependencia en coordenadas de fase se debe a la variación de la orientación relativa entre los devanados del estator y los ejes magnéticos del rotor.
 
 La Figura~\ref{fig:ejes-transformada-park} muestra los dos conjuntos de ejes de la transformación. Las variables $f_{as}$, $f_{bs}$ y $f_{cs}$ se asocian a tres ejes fijos separados $120^\circ$ entre sí. Las componentes $f_{ds}$ y $f_{qs}$ se asocian a dos ejes ortogonales que giran a la velocidad angular eléctrica $\omega$ del marco elegido.
 
@@ -531,7 +592,7 @@ La Figura~\ref{fig:ejes-transformada-park} muestra los dos conjuntos de ejes de 
         
         $\omega_e$ & 
         \begin{tabular}[c]{@{}c@{}}Stationary circuit variables referred to a \\ synchronously rotating reference frame\end{tabular} & 
-        \begin{tabular}[c]{@{}c@{}}$\mathbf{f}^e_{dq0s}$ or \\ $f^e_{ds}, f^e_{qs},, f_{0s}$\end{tabular} & 
+        \begin{tabular}[c]{@{}c@{}}$\mathbf{f}^e_{dq0s}$ or \\ $f^e_{ds}, f^e_{qs}, f_{0s}$\end{tabular} & 
         $\mathbf{K}^e_s$ \\
         
         \bottomrule
@@ -542,7 +603,11 @@ La Figura~\ref{fig:ejes-transformada-park} muestra los dos conjuntos de ejes de 
   \endgroup
 \end{minipage}
 
-En este informe se adopta el marco ligado al rotor de la Tabla~\ref{tab:reference_frames}, con $\omega=\omega_r$. En ese marco, la transformada directa de Park expresa las tensiones de fase $abc$ en componentes $dq0$.
+En este informe se adopta el marco ligado al rotor de la Tabla~\ref{tab:reference_frames}, con $\omega=\omega_r=P_p\omega_m$, donde $\omega_r$ es la velocidad angular eléctrica del rotor, $\omega_m$ su velocidad angular mecánica y $P_p$ el número de pares de polos. Esta elección mantiene los ejes $dq$ fijos respecto de los ejes magnéticos del rotor. Bajo las hipótesis del modelo sinusoidal y sin saturación magnética, las inductancias $L_d$ y $L_q$ y el flujo concatenado de los imanes $\lambda_m^{'r}$ resultan constantes, aunque $L_d$ y $L_q$ pueden ser diferentes por la saliencia del rotor. Además, en régimen sinusoidal equilibrado y síncrono, las componentes $dq$ son constantes, lo que facilita el análisis y el diseño de los reguladores de corriente.
+
+Esta simplificación es un cambio de coordenadas y no implica despreciar los fenómenos electromagnéticos debidos al movimiento relativo entre el estator y el rotor. Sus efectos permanecen representados en las ecuaciones de tensión mediante los términos de acoplamiento proporcionales a $\omega_r L_q i_{qs}^{r}$ y $\omega_r L_d i_{ds}^{r}$, y mediante la fuerza contraelectromotriz proporcional a $\omega_r\lambda_m^{'r}$. Con otra velocidad del marco, los ejes magnéticos del rotor girarían respecto de los ejes $dq$, introduciendo una dependencia angular explícita en el flujo de los imanes y, si existe saliencia, en la matriz de inductancias.
+
+En este marco, la transformada directa de Park expresa las tensiones de fase $abc$ en componentes $dq0$.
 
 \begin{equation}
 \label{eq:park-directa}
@@ -1083,17 +1148,17 @@ A partir de la dinámica de la corriente directa, se pueden derivar 2 casos de i
     
     \begin{equation}
 \label{eq:ley-minima}
-        v_{ds}^{r}(t)  = -L_{q}P_{p} i_{qs}^{r}(t) \omega_{m}(t)
+        v_{ds}^{r}(t)  = v'^{r}_{ds}(t) -L_{q}P_{p} i_{qs}^{r}(t) \omega_{m}(t)
     \end{equation}
     
-    Ello permite que la dinámica de la corriente directa se mantenga nula durante el resto del tiempo de trabajo. La dinámica queda tal que:
+    La tensión $v'^{r}_{ds}(t)$ es una nueva entrada de control, independiente del término de compensación. Para mantener $i_{ds}^{r}(t)\equiv 0$ a partir de $i_{ds}^{r}(t_0)=0$, se impone además $v'^{r}_{ds}(t)=0$. Al sustituir la ley, la dinámica queda:
 
     \begin{align*}
         \frac{di_{ds}^{r}(t)}{dt} & = \frac{1}{L_{d}} \left[v_{ds}^{r}(t) - R_{s}^{\ell} i_{ds}^{r}(t) + L_{q}P_{p} i_{qs}^{r}(t) \omega_{m}(t) \right]
         \\
-        \frac{di_{ds}^{r}(t)}{dt} & = \frac{1}{L_{d}} \Big[ - \Big(  L_{q}P_{p} i_{qs}^{r}(t) \omega_{m}(t) \Big) - R_{s}^{\ell} i_{ds}^{r}(t) + L_{q}P_{p} i_{qs}^{r}(t) \omega_{m}(t) \Big]
+        \frac{di_{ds}^{r}(t)}{dt} & = \frac{1}{L_{d}} \Big[ \Big(v'^{r}_{ds}(t) -  L_{q}P_{p} i_{qs}^{r}(t) \omega_{m}(t) \Big) - R_{s}^{\ell} i_{ds}^{r}(t) + L_{q}P_{p} i_{qs}^{r}(t) \omega_{m}(t) \Big]
         \\
-        \frac{di_{ds}^{r}(t)}{dt} & = \frac{1}{L_{d}} \Big[ - \cancel{ \Big(  L_{q}P_{p} i_{qs}^{r}(t) \omega_{m}(t) \Big) } - R_{s}^{\ell} \cancelto{ 0 }{  i_{ds}^{r}(t) } + \cancel{ L_{q}P_{p} i_{qs}^{r}(t) \omega_{m}(t)  }\Big] = 0 \qquad \therefore \; \frac{di_{ds}^{r}(t)}{dt} \equiv 0
+        \frac{di_{ds}^{r}(t)}{dt} & = \frac{1}{L_d}\Big[v'^{r}_{ds}(t)-R_s^\ell i_{ds}^{r}(t)\Big]=0, \qquad v'^{r}_{ds}(t)=0,\quad i_{ds}^{r}(t_0)=0
     \end{align*}
     
     Luego, al analizarse la dinámica de la corriente en cuadratura $i_{qs}^{r}(t)$, se puede apreciar que existe acoplamiento con la corriente directa $i_{ds}^{r}(t)$, y que al aplicar la Ley de Control Mínima se modifica según:
@@ -1111,28 +1176,28 @@ A partir de la dinámica de la corriente directa, se pueden derivar 2 casos de i
         \frac{di_{qs}^{r}(t)}{dt} = \frac{1}{L_{q} } \left[ v_{qs}^{r}(t) - R_{s}^{\ell} i_{qs}^{r}(t) -\lambda_{m}^{'r} P_{p} \omega_{m}(t) \right]
     \end{equation}
 
-    Con la misma Ley de Control Mínima, se linealiza tanto la dinámica de la corriente directa como la dinámica de la corriente en cuadratura, siempre y cuando el valor inicial de la corriente directa sea nulo $i_{ds}^{r}(t_0) = 0$.
+    Con la misma Ley de Control Mínima, se linealiza tanto la dinámica de la corriente directa como la dinámica de la corriente en cuadratura, siempre que $v'^{r}_{ds}(t)=0$ y el valor inicial de la corriente directa sea nulo $i_{ds}^{r}(t_0) = 0$.
 
     \item \textbf{Caso General: Condición Inicial No Nula} $i_{ds}^{r}(t_0) \neq 0$ \\
-    En el caso general donde el valor inicial de la corriente directa no es necesariamente nulo, se aprecia que la dinámica de la corriente directa adopta un comportamiento exponencial decreciente si se mantiene la misma Ley de Control Mínima $v_{ds}^{r}(t)  = -L_{q}P_{p} i_{qs}^{r}(t) \omega_{m}(t)$, según:
+    En el caso general donde el valor inicial de la corriente directa no es necesariamente nulo, la misma Ley de Control Mínima $v_{ds}^{r}(t) = v'^{r}_{ds}(t)-L_qP_p i_{qs}^{r}(t)\omega_m(t)$ produce una dinámica lineal de primer orden. Su respuesta libre es exponencial decreciente cuando $v'^{r}_{ds}(t)=0$, según:
     
     \begin{align*}
     \frac{di_{ds}^{r}(t)}{dt} & = \frac{1}{L_{d}} \left[v_{ds}^{r}(t) - R_{s}^{\ell} i_{ds}^{r}(t) + L_{q}P_{p} i_{qs}^{r}(t) \omega_{m}(t) \right]
     \\
-    \frac{di_{ds}^{r}(t)}{dt} & = \frac{1}{L_{d}} \Big[ - \Big(  L_{q}P_{p} i_{qs}^{r}(t) \omega_{m}(t) \Big) - R_{s}^{\ell} i_{ds}^{r}(t) + L_{q}P_{p} i_{qs}^{r}(t) \omega_{m}(t) \Big]
+    \frac{di_{ds}^{r}(t)}{dt} & = \frac{1}{L_{d}} \Big[ \Big( v'^{r}_{ds}(t) -  L_{q}P_{p} i_{qs}^{r}(t) \omega_{m}(t) \Big) - R_{s}^{\ell} i_{ds}^{r}(t) + L_{q}P_{p} i_{qs}^{r}(t) \omega_{m}(t) \Big]
     \\
-    \frac{di_{ds}^{r}(t)}{dt} & = \frac{1}{L_{d}} \Big[ - \cancel{ \Big(  L_{q}P_{p} i_{qs}^{r}(t) \omega_{m}(t) \Big) } - R_{s}^{\ell} i_{ds}^{r}(t) + \cancel{ L_{q}P_{p} i_{qs}^{r}(t) \omega_{m}(t)  }\Big]  \\
-    \frac{di_{ds}^{r}(t)}{dt} & = -\frac{1}{L_{d}} R_{s}^{\ell} i_{ds}^{r}(t) \\
-     \therefore \; i_{ds}^{r}(t)  & \equiv i_{ds}^{r}(t_0) e^{ -\frac{ R_{s}^{\ell} }{L_{d}} \cdot t  }
+    \frac{di_{ds}^{r}(t)}{dt} & = \frac{1}{L_{d}} \Big[ v'^{r}_{ds}(t) - \cancel{ \Big(  L_{q}P_{p} i_{qs}^{r}(t) \omega_{m}(t) \Big) } - R_{s}^{\ell} i_{ds}^{r}(t) + \cancel{ L_{q}P_{p} i_{qs}^{r}(t) \omega_{m}(t)  }\Big]  \\
+    \frac{di_{ds}^{r}(t)}{dt} & = \frac{1}{L_{d}} \Big( v'^{r}_{ds}(t) - R_{s}^{\ell} i_{ds}^{r}(t) \Big)\\
+     \text{Si}\; v'^{r}_{ds}(t) & = 0 \qquad \therefore \; i_{ds}^{r}(t)  \equiv i_{ds}^{r}(t_0) e^{ -\frac{ R_{s}^{\ell} }{L_{d}} \cdot (t-t_0)  }
     \end{align*}
 
-    Entonces, la corriente directa se extingue a medida que pasa el tiempo. El problema es que durante el estado transitorio, la corriente directa sigue acoplada a la dinámica de la corriente en cuadratura y no es hasta que se estingue $i_{ds}^{r}(t)$ que la dinámica de $i_{qs}^{r}(t)$ se vuelve "independiente" de los efectos de la corriente directa.
+    Con $v'^{r}_{ds}(t)=0$, la corriente directa se extingue a medida que pasa el tiempo. Para una entrada no nula, su dinámica sigue siendo lineal de primer orden, pero la corriente no tiene por qué tender a cero. El problema es que durante el estado transitorio, la corriente directa sigue acoplada a la dinámica de la corriente en cuadratura y no es hasta que se estingue $i_{ds}^{r}(t)$ que la dinámica de $i_{qs}^{r}(t)$ se vuelve "independiente" de los efectos de la corriente directa.
 
     Para ello, se puede implementar una Ley de Control Mínima Complementaria que por retroalimentación anule el término no lineal de la corriente directa que afecta a la dinámica de la corriente en cuadratura, esto es:
 
     \begin{equation}
 \label{eq:ley-complementaria}
-        v_{qs}^{r}(t) =   L_{d} \ P_{p} \ i_{ds}^{r}(t) \ \omega_{m}(t)
+        v_{qs}^{r}(t) = v'^{r}_{qs}(t) +  L_{d} \ P_{p} \ i_{ds}^{r}(t) \ \omega_{m}(t)
     \end{equation}
 
     Con este termino, se aprecia que:
@@ -1140,18 +1205,19 @@ A partir de la dinámica de la corriente directa, se pueden derivar 2 casos de i
     \begin{align*}
         \frac{di_{qs}^{r}(t)}{dt}  & = \frac{1}{L_{q} } \left[ v_{qs}^{r}(t) - R_{s}^{\ell} i_{qs}^{r}(t) - \lambda_{m}^{'r} P_{p}  \omega_{m}(t) -  L_{d} P_{p} i_{ds}^{r}(t) \omega_{m}(t)  \right]
         \\
-        \frac{di_{qs}^{r}(t)}{dt}  & = \frac{1}{L_{q} } \left[ \Big( L_{d} P_{p} i_{ds}^{r}(t) \omega_{m}(t) \Big) - R_{s}^{\ell} i_{qs}^{r}(t) - \lambda_{m}^{'r} P_{p}  \omega_{m}(t) -  L_{d} P_{p} i_{ds}^{r}(t) \omega_{m}(t)  \right]
+        \frac{di_{qs}^{r}(t)}{dt}  & = \frac{1}{L_{q} } \left[ \Big( v'^{r}_{qs}(t)+ L_{d} P_{p} i_{ds}^{r}(t) \omega_{m}(t) \Big) - R_{s}^{\ell} i_{qs}^{r}(t) - \lambda_{m}^{'r} P_{p}  \omega_{m}(t) -  L_{d} P_{p} i_{ds}^{r}(t) \omega_{m}(t)  \right]
         \\
-        \frac{di_{qs}^{r}(t)}{dt}  & = \frac{1}{L_{q} } \left[ \cancel{ \Big( L_{d} P_{p} i_{ds}^{r}(t) \omega_{m}(t) \Big) } - R_{s}^{\ell} i_{qs}^{r}(t) - \lambda_{m}^{'r} P_{p}  \omega_{m}(t) - \cancel{  L_{d} P_{p} i_{ds}^{r}(t) \omega_{m}(t) }  \right]\\
-        \frac{di_{qs}^{r}(t)}{dt}  & = \frac{1}{L_{q} } \left[ - R_{s}^{\ell} i_{qs}^{r}(t) - \lambda_{m}^{'r} P_{p}  \omega_{m}(t)  \right]
+        \frac{di_{qs}^{r}(t)}{dt}  & = \frac{1}{L_{q} } \left[ v'^{r}_{qs}(t) + \cancel{ \Big( L_{d} P_{p} i_{ds}^{r}(t) \omega_{m}(t) \Big) } - R_{s}^{\ell} i_{qs}^{r}(t) - \lambda_{m}^{'r} P_{p}  \omega_{m}(t) - \cancel{  L_{d} P_{p} i_{ds}^{r}(t) \omega_{m}(t) }  \right]
+        \\
+        \frac{di_{qs}^{r}(t)}{dt}  & = \frac{1}{L_{q} } \left[ v'^{r}_{qs}(t) - R_{s}^{\ell} i_{qs}^{r}(t) - \lambda_{m}^{'r} P_{p}  \omega_{m}(t)  \right]
     \end{align*}
 
-    A diferencia de la Ley de Control Mínima, que ejerce control en el eje directo, la cual no linealiza por retroalimentación sino que fuerza a la dinámica de la corriente directa a que adopte una naturaleza exponencial decreciente, la Ley de Control Mínima Complementaria añade control en el eje en cuadratura (adicional al control en el eje directo), la cual si realiza una retroalimentación no lineal en la dinámica de la corriente en cuadratura que elimina el efecto no lineal $-L_{d} P_{p} i_{ds}^{r}(t) \omega_{m}(t) $ mediante la modulación de la tensión en cuadratura $ v_{qs}^{r}(t)$.
+    Ambas leyes cancelan por retroalimentación los términos eléctricos de acoplamiento entre los ejes. La Ley de Control Mínima linealiza el canal directo, mientras que la Ley de Control Mínima Complementaria elimina además la dependencia de la ecuación de cuadratura respecto de $i_{ds}^{r}$. Las entradas independientes son $v'^{r}_{ds}$ y $v'^{r}_{qs}$; las tensiones físicas $v_{ds}^{r}$ y $v_{qs}^{r}$ incluyen los términos de compensación. La resistencia $R_s^\ell$ y la fuerza contraelectromotriz $\lambda_m^{'r}P_p\omega_m$ se conservan en este modelo.
 
-    Con el control simultáneo en el eje directo y el eje en cuadratura, se puede realizar una linealización más robusta, debido a que no se necesita imponer la condición inicial $i_{ds}^{r}(t_0) = 0$ ni depender que $i_{ds}^{r}(t)$ se extinga rápidamente para que deje de influir en la dinámica de $i_{qs}^{r}(t)$, sino que el comportamiento lineal de la corriente $i_{qs}^{r}(t_0)$ estará asegurado independientemente del valor inicial de $i_{ds}^{r}(t_0)$ o de la velocidad de decaimiento de la corriente $i_{ds}^{r}(t_0)$.
+    Este desacoplamiento eléctrico es válido para cualquier condición inicial de $i_{ds}^{r}$ y cualquier entrada $v'^{r}_{ds}$. Sin embargo, si $i_{ds}^{r}\neq 0$, el torque de reluctancia mantiene un acoplamiento no lineal en la ecuación mecánica. Por lo tanto, la linealidad del subsistema electromecánico requiere imponer $i_{ds}^{r}\equiv 0$ o despreciar dicho torque.
 \end{enumerate}
 
-Debido a su robustez, se implementa la Ley de Control Mínima Complementaria, lo que implica control en el eje directo y el eje en cuadratura. Con esta retroalimentación, se puede ver que el modelo linealizado no es afectado por las dinámicas de las corrientes directa ni homopolar, y al desprenderse de la dinámica térmica, se puede plantear el siguiente modelo LTI equivalente:
+Se implementan conjuntamente las leyes \eqref{eq:ley-minima} y \eqref{eq:ley-complementaria}. Para el modelo reducido se adoptan $v'^{r}_{ds}=0$, $i_{ds}^{r}(t_0)=0$, corriente homopolar nula y resistencia constante $R_s^\ell$. El subsistema electromecánico resultante es LTI si el torque resistente se trata como una entrada independiente. La temperatura se calcula mediante un subsistema auxiliar excitado por las pérdidas Joule, cuadráticas en las corrientes; por ello, el conjunto que incluye la dinámica térmica no es LTI. Se obtiene:
 
 \[
 \resizebox{\textwidth}{!}{$\displaystyle
@@ -1172,8 +1238,8 @@ Debido a su robustez, se implementa la Ley de Control Mínima Complementaria, lo
         \begin{cases}
             \begin{aligned}
                 \frac{d\theta_m(t)}{dt} & = \omega_m(t) \\
-                \frac{d\omega_{m}(t)}{dt} & = \frac{1}{J_{eq}} \Bigg[ \frac{3}{2}P_{p} \lambda_{m}^{'r} i_{qs}^{r}(t) - b_{eq}  \omega_{m}(t) - T_{d}(t) \Bigg]  \\
-                \frac{di_{qs}^{r}(t)}{dt}  & = \frac{1}{L_{q} } \left[ v_{qs}^{r}(t) - R_{s}^{\ell} i_{qs}^{r}(t) - \lambda_{m}^{'r}P_{p} \omega_{m}(t) \right]
+                \frac{d\omega_{m}(t)}{dt} & = \frac{1}{J_{eq}} \Bigg[ \frac{3}{2}P_{p} \lambda_{m}^{'r} i_{qs}^{r}(t) - b_{eq}  \omega_{m}(t) - w(t) \Bigg]  \\
+                \frac{di_{qs}^{r}(t)}{dt}  & = \frac{1}{L_{q} } \left[ v'^{r}_{qs}(t) - R_{s}^{\ell} i_{qs}^{r}(t) - \lambda_{m}^{'r}P_{p} \omega_{m}(t) \right]
             \end{aligned}
         \end{cases} \\[4mm]
         & \frac{dT_{s}^{\circ}(t)}{dt} = \frac{1}{C_{ts}} \Bigg[ \frac{3}{2} R_{s}^{\ell}i_{qs}^{2}(t)  - \frac{T_{s}^{\circ}(t) - T_{amb}^{\circ}(t)}{R_{ts-amb}} \Bigg]
@@ -1186,17 +1252,17 @@ Definiendo el vector de estados linealizado $x(t)$, la variable manipulada $u(t)
 
 \begin{equation}
 \label{eq:vectores-lti}
-    x(t) = \begin{bmatrix} \theta_m(t) \\ \omega_m(t) \\ i_{qs}^r(t) \end{bmatrix}, \quad u(t) = v_{qs}^r(t), \quad w(t) =\frac{T_d(t)}{r} = \frac{T_{dl}(t)}{r} +  \frac{k_{l}g}{r} \sin \left(  \frac{1}{r} \theta_{m}(t) \right)
+    x(t) = \begin{bmatrix} \theta_m(t) \\ \omega_m(t) \\ i_{qs}^r(t) \end{bmatrix}, \quad u(t) = v'^{r}_{qs}(t), \quad w(t) = \frac{T_{dl}(t)}{r} +  \frac{k_{l}g}{r} \sin \left(  \frac{1}{r} \theta_{m}(t) \right)
 \end{equation}
 
 El modelo dinámico LTI equivalente en el espacio de estados se expresa de la forma $\dot{x}(t) = Ax(t) + Bu(t) + B_w w(t)$:  \begin{equation}
-\label{eq:modelo-lti-matricial}\begin{bmatrix} \frac{d\theta_m(t)}{dt} \\ \frac{d\omega_m(t)}{dt} \\ \frac{di_{qs}^r(t)}{dt} \end{bmatrix} = \begin{bmatrix} 0 & 1 & 0 \\ 0 & -\frac{b_{eq}}{J_{eq}} & \frac{3 P_p \lambda'_m}{2 J_{eq}} \\ 0 & -\frac{P_p \lambda'_m}{L_q} & -\frac{R_s^\ell}{L_q} \end{bmatrix} \begin{bmatrix} \theta_m(t) \\ \omega_m(t) \\ i_{qs}^r(t) \end{bmatrix} + \begin{bmatrix} 0 \\ 0 \\ \frac{1}{L_q} \end{bmatrix} v_{qs}^r(t) + \begin{bmatrix} 0 \\ -\frac{1}{J_{eq}r} \\ 0 \end{bmatrix} T_d(t)\end{equation}
+\label{eq:modelo-lti-matricial}\begin{bmatrix} \frac{d\theta_m(t)}{dt} \\ \frac{d\omega_m(t)}{dt} \\ \frac{di_{qs}^r(t)}{dt} \end{bmatrix} = \begin{bmatrix} 0 & 1 & 0 \\ 0 & -\frac{b_{eq}}{J_{eq}} & \frac{3 P_p \lambda'_m}{2 J_{eq}} \\ 0 & -\frac{P_p \lambda'_m}{L_q} & -\frac{R_s^\ell}{L_q} \end{bmatrix} \begin{bmatrix} \theta_m(t) \\ \omega_m(t) \\ i_{qs}^r(t) \end{bmatrix} + \begin{bmatrix} 0 \\ 0 \\ \frac{1}{L_q} \end{bmatrix} v'^{r}_{qs}(t) + \begin{bmatrix} 0 \\ -\frac{1}{J_{eq}} \\ 0 \end{bmatrix} w(t)\end{equation}
 
 
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=\linewidth,height=0.36\textheight,keepaspectratio]{attachments/ltiequivalente.jpg}
-    \caption{Diagrama de bloques del sistema LTI y subsistema térmico equivalente.}
+    \diagramaLTI{0}
+    \caption{Diagrama del sistema LTI reducido con entrada $v'^{r}_{qs}$ y subsistema térmico auxiliar.}
     \label{fig:ltiequivalente}
 \end{figure}
         
@@ -1217,16 +1283,16 @@ depende únicamente de la corriente de cuadratura.
 & \left\{
     \begin{aligned}
         \frac{d\theta_m(t)}{dt} &= \omega_m(t) \\[1.5ex]
-        \frac{d\omega_{m}(t)}{dt} &= \frac{1}{J_{eq}} \Bigg[ \frac{3}{2}P_{p} \lambda_{m}^{'r} i_{qs}^{r}(t) - b_{eq}  \omega_{m}(t) - \frac{T_d(t)}{r} \Bigg]  \\[1.5ex]
-        \frac{di_{qs}^{r}(t)}{dt}  &= \frac{1}{L_{q} } \left[ v_{qs}^{r}(t) - R_{s}^{\ell} i_{qs}^{r}(t) - \lambda_{m}^{'r}P_{p} \omega_{m}(t) \right] \\[1.5ex]
-        \frac{di_{ds}^{r}(t)}{dt} &= -\frac{1}{L_{d}} R_{s}^{\ell} i_{ds}^{r}(t)
+        \frac{d\omega_{m}(t)}{dt} &= \frac{1}{J_{eq}} \Bigg[ \frac{3}{2}P_{p} \lambda_{m}^{'r} i_{qs}^{r}(t) - b_{eq}  \omega_{m}(t) - w(t) \Bigg]  \\[1.5ex]
+        \frac{di_{qs}^{r}(t)}{dt}  &= \frac{1}{L_{q} } \left[ v'^{r}_{qs}(t) - R_{s}^{\ell} i_{qs}^{r}(t) - \lambda_{m}^{'r}P_{p} \omega_{m}(t) \right] \\[1.5ex]
+        \frac{di_{ds}^{r}(t)}{dt} &= \frac{1}{L_{d}} \Big( v'^{r}_{ds}(t) - R_{s}^{\ell} i_{ds}^{r}(t) \Big)
     \end{aligned}
 \right. \\[2ex]
 & \frac{dT_{s}^{\circ}(t)}{dt} = \frac{1}{C_{ts}} \Bigg[ \frac{3}{2} R_{s}^{\ell}\Big(i_{qs}^{2}(t) +i_{ds}^{2}(t)\Big)  - \frac{T_{s}^{\circ}(t) - T_{amb}^{\circ}(t)}{R_{ts-amb}} \Bigg]
 \end{aligned}
 \end{equation}
 
-Luego expresando de forma matricial de la forma $\dot{x}(t) = Ax(t) + B_u u(t) + B_d d(t)$ queda:
+Luego expresando de forma matricial de la forma $\dot{x}(t) = Ax(t) + B_u u(t) + B_w w(t)$, con $u(t)=[v'^{r}_{qs}(t)\;v'^{r}_{ds}(t)]^{\mathsf T}$ queda:
 \begin{equation}
 \label{eq:modelo-lti-aumentado-matricial}
 \begin{bmatrix}
@@ -1239,32 +1305,39 @@ Luego expresando de forma matricial de la forma $\dot{x}(t) = Ax(t) + B_u u(t) +
 0 & 1 & 0 & 0 \\
 0 & \frac{-b_{eq}}{J_{eq}} & \frac{3}{2}\frac{P_p\lambda_{m} ^{'r}}{J_{eq}} & 0 \\
 0 & -\frac{\lambda^{'r}_{m}P_p}{L_q} & -\frac{R^\ell_s}{L_q} & 0 \\
-0 & 0 & 0 & -\frac{R_s^\ell}{Ld}
+0 & 0 & 0 & -\frac{R_s^\ell}{L_d}
 \end{bmatrix}
 \begin{bmatrix}
 \theta_m(t) \\
 \omega_m(t) \\
 i_{qs}^r(t) \\
 i_{ds}^r(t)
-\end{bmatrix}+\begin{bmatrix}
-0 \\
-0\\
-\frac{1}{L_q}\\
-0
 \end{bmatrix}
-v^r_{qs}+\begin{bmatrix}
++
+\begin{bmatrix}
+0  & 0\\
+0 & 0 \\
+\frac{1}{L_q} & 0 \\
+0 & \frac{1}{L_{d}}
+\end{bmatrix}
+\begin{bmatrix}
+v'^{r}_{qs} \\
+v'^{r}_{ds}
+\end{bmatrix}
++
+\begin{bmatrix}
 0 \\
--\frac{1}{J_{eq}r}\\
+-\frac{1}{J_{eq}}\\
 0 \\
 0
 \end{bmatrix} 
-T_d
+w(t)
 \end{equation}
 
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=\linewidth,height=0.43\textheight,keepaspectratio]{attachments/ltiaumentado.jpg}
-    \caption{Diagrama de bloques del sistema LTI equivalente aumentado y subsistema térmico equivalente.}
+    \diagramaLTI{1}
+    \caption{Diagrama del sistema LTI aumentado con entradas independientes $v'^{r}_{qs}$ y $v'^{r}_{ds}$ y subsistema térmico auxiliar.}
     \label{fig:ltiaumentado}
 \end{figure}
 
@@ -1278,7 +1351,7 @@ La evaluación de las estructuras modeladas expone un compromiso directo entre l
 
 El modelo global LPV abarca el comportamiento general de la planta mediante la inclusión de los fenómenos térmicos sobre $R_s(T_s^\circ(t))$ y los términos de acoplamiento no lineal que vinculan las variables mecánicas y eléctricas; esta flexibilidad en la formulación permite la representación matemática del sistema y abre el espectro operacional hacia zonas de trabajo multifuncionales (regímenes de reforzamiento y debilitamiento de campo).  
 
-En sentido inverso, la implementación del modelo LTI Equivalente Aumentado recurre a la restricción operativa de imponer $i^r_{ds} \equiv 0$, extinguiendo la influencia de la corriente directa sobre la dinámica electromecánica global. Si bien este procedimiento linealiza e independiza los canales de control (simplificando la estructura matricial de estado del sistema), reduce el rango operativo local a las proximidades de la condición cuasi-estacionaria de diseño. Consecuentemente, el modelo LTI disminuye su fidelidad ante variaciones dinámicas rápidas fuera de dicho entorno, pero ratifica su aptitud analítica para predecir con solvencia el estado estacionario y las tendencias macroscópicas del sistema bajo estudio. 
+El modelo LTI reducido impone $i^r_{ds}\equiv 0$, mientras que el aumentado conserva su dinámica y admite una entrada independiente $v'^{r}_{ds}$. En ambos se fija $R_s^\ell$; en el aumentado, además, se desprecia el torque de reluctancia para conservar la linealidad electromecánica. Por ello, el modelo aumentado puede representar corrientes directas no nulas, pero no reproduce su efecto sobre el torque de reluctancia ni la realimentación térmica sobre la resistencia. Estas aproximaciones delimitan su fidelidad respecto del modelo global.
 
 \subsubsection{Efectos de la Corriente de Eje Directo: Debilitamiento y Reforzamiento de Campo}
 Se evaluará el comportamiento del modelo LPV para otros puntos de operación tales como: 
@@ -1337,7 +1410,7 @@ Analizando la ecuación de torque electromagnético y la ecuación de velocidad 
 
 Para obtener las funciones de transferencia del modelo LTI
 equivalente aumentado, se parte del sistema \eqref{eq:modelo-lti-transferencias}.
-Se toma la tensión del eje en cuadratura $v_{qs}^{r}$ como entrada de
+Se toma la tensión del eje en cuadratura $v'^{r}_{qs}$ como entrada de
 control, el torque $T_d$ como entrada de perturbación y la posición
 angular del motor $\theta_m$ como salida. 
 
@@ -1347,7 +1420,7 @@ angular del motor $\theta_m$ como salida.
 \begin{aligned}
 \frac{d\theta_m(t)}{dt} &= \omega_m(t) \\[1.5ex]
 \frac{d\omega_{m}(t)}{dt} &= \frac{1}{J_{eq}} \Bigg[ \frac{3}{2}P_{p} \lambda_{m}^{'r} i_{qs}^{r}(t) - b_{eq} \omega_{m}(t) - \frac{T_d(t)}{r} \Bigg]  \\[1.5ex]
-\frac{di_{qs}^{r}(t)}{dt}  &= \frac{1}{L_{q} } \left[ v_{qs}^{r}(t) - R_{s}^{\ell} i_{qs}^{r}(t) - \lambda_{m}^{'r}P_{p} \omega_{m}(t) \right]
+\frac{di_{qs}^{r}(t)}{dt}  &= \frac{1}{L_{q} } \left[ v'^{r}_{qs}(t) - R_{s}^{\ell} i_{qs}^{r}(t) - \lambda_{m}^{'r}P_{p} \omega_{m}(t) \right]
 \end{aligned}
 \right.
 \end{equation}
@@ -1359,19 +1432,19 @@ A continuación, se realiza el estudio de la dinámica del modelo LTI Equivalent
 \begin{aligned}
 s\Theta_m(s) &= \Omega_m(s)\\
 s\Omega_m(s) &= \frac{1}{J_{eq}}\Big(\frac{3}{2}P_p\lambda^{'r}_mI^r_{qs}(s)-b_{eq}\Omega_m(s)-\frac{T_d(s)}{r}\Big)\\
-sI^r_{qs}(s) &= \frac{1}{L_q}\Big(V^r_{qs}(s)-R^\ell_{s}I^r_{qs}(s)-\lambda^{'r}_mP_p\Omega_m(s)\Big)
+sI^r_{qs}(s) &= \frac{1}{L_q}\Big(V'^{r}_{qs}(s)-R^\ell_{s}I^r_{qs}(s)-\lambda^{'r}_mP_p\Omega_m(s)\Big)
 \end{aligned}
 \right.
 \end{equation*}
 Trabajando matemáticamente llegamos a la siguiente igualdad:
 \begin{equation}
 \label{eq:respuesta-posicion-la}
-    \Theta_m(s) = \frac{3P_p\lambda_m^{'r}V_{qs}^r(s)-2\Big(L_qs+R^\ell_s\Big)\frac{T_d(s)}{r}}{2J_{eq}L_qs^3+2\Big(J_{eq}R_s^\ell+b_{eq}L_q\Big)s^2+\Big(2b_{eq}R_s^\ell+3\Big(P_p\lambda^{'r}_m\Big)^2\Big)s}
+    \Theta_m(s) = \frac{3P_p\lambda_m^{'r}V'^{r}_{qs}(s)-2\Big(L_qs+R^\ell_s\Big)\frac{T_d(s)}{r}}{2J_{eq}L_qs^3+2\Big(J_{eq}R_s^\ell+b_{eq}L_q\Big)s^2+\Big(2b_{eq}R_s^\ell+3\Big(P_p\lambda^{'r}_m\Big)^2\Big)s}
 \end{equation}
-Por lo tanto, las funciones de transferencia para las entradas $V^r_{qs}(s)$ y $T_d(s)$:
+Por lo tanto, las funciones de transferencia para las entradas $V'^{r}_{qs}(s)$ y $T_d(s)$:
 \begin{equation}
 \label{eq:transferencia-tension-la}
-    G_{V^r_{qs}}(s)=\frac{\Theta_m(s)}{V_{qs}^r(s)} = \frac{3P_p\lambda_m^{'r}}{2J_{eq}L_qs^3+2\Big(J_{eq}R_s^\ell+b_{eq}L_q\Big)s^2+\Big(2b_{eq}R_s^\ell+3\Big(P_p\lambda^{'r}_m\Big)^2\Big)s}    
+    G_{V'^{r}_{qs}}(s)=\frac{\Theta_m(s)}{V'^{r}_{qs}(s)} = \frac{3P_p\lambda_m^{'r}}{2J_{eq}L_qs^3+2\Big(J_{eq}R_s^\ell+b_{eq}L_q\Big)s^2+\Big(2b_{eq}R_s^\ell+3\Big(P_p\lambda^{'r}_m\Big)^2\Big)s}
 \end{equation}
 \begin{equation}
 \label{eq:transferencia-carga-la}
@@ -1380,7 +1453,7 @@ Por lo tanto, las funciones de transferencia para las entradas $V^r_{qs}(s)$ y $
 Ed ésta manera podemos expresar al sistema tal que: 
 \begin{equation}
 \label{eq:superposicion-la}
-    \Theta_m(s)=G_{V^r_{qs}}(s)V^r_{qs}(s)+G_{T_d}(s)T_d(s)
+    \Theta_m(s)=G_{V'^{r}_{qs}}(s)V'^{r}_{qs}(s)+G_{T_d}(s)T_d(s)
 \end{equation}
 % ---------------------------------------------------------------------------- %
 \subsection{Análisis de Estabilidad a lazo abierto para el modelo LTI equivalente aumentado}
@@ -1541,8 +1614,16 @@ det(\mathcal{O_{\omega_m}})=0
 La matriz de observabilidad $\mathcal{O}_{\omega_m}$ tiene rango dos.
 Por el criterio de Kalman, el modelo LTI reducido de tres estados
 es parcialmente observable a partir de la velocidad angular
-$\omega_m$. En particular, la posición inicial del motor queda
-indeterminada. La integración de la señal del tacogenerador
+$\omega_m$. Con las entradas del modelo conocidas, la medición de
+$\omega_m$ permite reconstruir el subsistema formado por
+$\omega_m$ e $i_{qs}^{r}$, pero no permite reconstruir de forma
+única $\theta_m$. Por lo tanto, no existe observabilidad completa
+del vector de estados $[\theta_m\;\omega_m\;i_{qs}^{r}]^{\mathsf T}$
+desde la salida $\omega_m$. Esto se debe a que la posición no
+interviene en las ecuaciones de velocidad y corriente del modelo
+LTI: dos posiciones iniciales diferentes producen la misma salida
+de velocidad si los demás estados iniciales y las entradas son
+iguales. La integración de la señal del tacogenerador
 permite calcular el desplazamiento angular, pero para determinar
 la posición absoluta de la carga se requiere conocer la posición
 inicial o disponer de una referencia angular adicional.
@@ -1550,7 +1631,7 @@ inicial o disponer de una referencia angular adicional.
 % ---------------------------------------------------------------------------- %
 \subsection{Análisis de Controlabilidad completa de estado para el modelo LTI Equivalente Aumentado}
 
-Nuevamente con el criterio de Kalman se analizará la controlabilidad completa del sistema LTI Equivalente Aumentado (considerando la Ley de Control Mínima Complementaria, valor inicial  $i_{ds}^{r}(t) \equiv 0$ y despreciando el efecto de la temperatura $T_{s}^{o}(t)$) desde la entrada manipulada $v_{qs}^r(t)$ y sin considerar la perturbación de la carga mecánica, es decir, teniendo en cuanta solo $B_u$ sin $B_w$. 
+Nuevamente con el criterio de Kalman se analizará la controlabilidad completa del sistema LTI Equivalente Aumentado (considerando la Ley de Control Mínima Complementaria, valor inicial  $i_{ds}^{r}(t) \equiv 0$ y despreciando el efecto de la temperatura $T_{s}^{o}(t)$) desde la entrada manipulada $v'^{r}_{qs}(t)$ y sin considerar la perturbación de la carga mecánica, es decir, teniendo en cuanta solo $B_u$ sin $B_w$.
 
 Para calcular la matriz de controlabilidad del sistema, se calcula:
 
@@ -1591,19 +1672,19 @@ det(C)=-\frac{9}{4} \frac{P_p^2 (\lambda_{m}^{'r})^2}{J_{eq}^2 L_q^3}\neq 0
 Como $\det(C)\neq 0$, la matriz de controlabilidad
 \eqref{eq:controlabilidad-lti} tiene rango tres. Por el criterio
 de Kalman, el modelo LTI reducido es completamente controlable
-mediante la tensión del eje en cuadratura $v_{qs}^{r}(t)$.
+mediante la tensión del eje en cuadratura $v'^{r}_{qs}(t)$.
 
 Debido a que no tenemos control sobre la variable de entrada $T_d(t)$, no es de interes estudiar su controlabilidad.
 
 % ---------------------------------------------------------------------------- %
 \subsection{Simulación Dinámica en el Dominio del Tiempo, comparando el Modelo NL Completo Desacoplado con Ley de Control NL vs LTI Equivalente Aumentado}
-Se analizara la respuesta del estado interno \{$\theta_m(t);\omega_m(t);i_{dq0s}(t);T^\circ_s(t)$\} ante consignas de tensión de amplitud ${v^r_{qs}}^*$ superpuesta con una perturbación $T_l$. Siendo las entradas las siguientes y considerando temperatura ambiente $T_{amb}=20^\circ C$, se tiene:
+Se analizara la respuesta del estado interno \{$\theta_m(t);\omega_m(t);i_{dq0s}(t);T^\circ_s(t)$\} ante consignas de tensión de amplitud $v'^{r}_{qs}$ superpuesta con una perturbación $T_l$. Siendo las entradas las siguientes y considerando temperatura ambiente $T_{amb}=20^\circ C$, se tiene:
 
 
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.75\linewidth,keepaspectratio]{attachments/VariacionTorqueyTension.png}
-    \caption{Perfiles de entrada utilizados en el ensayo dinámico: tensión de referencia en el eje en cuadratura $v_{qs}^{*r}(t)$ (arriba) y torque de carga $T_l(t)$ (abajo).}
+    \caption{Perfiles de entrada utilizados en el ensayo dinámico: tensión de referencia en el eje en cuadratura $v'^{r}_{qs}(t)$ (arriba) y torque de carga $T_l(t)$ (abajo).}
     \label{fig:entradas-simulacion}
 \end{figure}
 \subsubsection{Análisis de respuesta del estado interno}
@@ -1838,11 +1919,11 @@ $t_{event}$ (s) & $y_0$ (\text{A}) & $y_f$ (\text{A}) & $y_{pico}$ (\text{A}) & 
 \end{table}
 
 
-Observamos que los pulsos de tensión $v^r_{qs}$ tienen mayor influencia en los cambios de $\omega_ m$ y los pulsos de torque de carga $T_{ld}$ implican cambios mayores en $i^r_{ds}$. Es posible identificar que al aplicarse el torque de carga, la corriente sufre un aumento para compensar dicho torque, mientras que la velocidad decae. Analizando vemos que en ambas variables los transitorios que poseen son similares.
+Observamos que los pulsos de tensión $v'^{r}_{qs}$ tienen mayor influencia en los cambios de $\omega_ m$ y los pulsos de torque de carga $T_{ld}$ implican cambios mayores en $i^r_{ds}$. Es posible identificar que al aplicarse el torque de carga, la corriente sufre un aumento para compensar dicho torque, mientras que la velocidad decae. Analizando vemos que en ambas variables los transitorios que poseen son similares.
 
 \subsubsection{Comparación de comportamiento de $i^r_{ds}$ con distintos valores iniciales}
 
-Al imponer una condición inicial no nula en el eje directo ($i_{ds}^r(0) = \pm 0.5\text{ A}$) manteniendo activa la ley de control de desacoplamiento NL (que fuerza $v_{ds}^{r*} = -L_q \omega_r i_{qs}^r$), se observan los siguientes efectos en ambos modelos:
+Al imponer una condición inicial no nula en el eje directo ($i_{ds}^r(0) = \pm 0.5\text{ A}$) manteniendo activa la ley de control de desacoplamiento NL (que impone $v_{ds}^{r} = -L_q \omega_r i_{qs}^r$ con $v'^{r}_{ds}=0$), se observan los siguientes efectos en ambos modelos:
 
 \begin{figure}[!htbp]
     \centering
@@ -1868,50 +1949,50 @@ Al imponer $i_{ds}^r(0) = \pm 0.5\text{ A}$ con el control de desacoplamiento ac
 \subsubsection{Comportamiento de los sistemas con consignas de tensión en el eje $d$}
 
 \paragraph{Modelo LTI equivalente aumentado}
-Primeramente se debe recordar que se ha desacoplado al modelo LTI equivalente aumentado del eje $d$ a través de la ley complementaria \eqref{eq:ley-minima}, como ahora queremos darle una consigna por ende quedaría $v^r_{ds}=v^{r*}_{ds}-L_qP_pi^r_{qs}\omega_m$ por consecuencia queda:
+Primeramente se debe recordar que se ha desacoplado al modelo LTI equivalente aumentado del eje $d$ a través de la ley complementaria \eqref{eq:ley-minima}, como ahora queremos darle una consigna por ende quedaría $v'^{r}_{ds}=v'^{r}_{ds}-L_qP_pi^r_{qs}\omega_m$ por consecuencia queda:
 \begin{align*}
-        \frac{di_{ds}^{r}(t)}{dt} & = \frac{1}{L_{d}} \left[v_{ds}^{r}(t) - R_{s}^{\ell} i_{ds}^{r}(t) + L_{q}P_{p} i_{qs}^{r}(t) \omega_{m}(t) \right]
+        \frac{di_{ds}^{r}(t)}{dt} & = \frac{1}{L_{d}} \left[v'^{r}_{ds}(t) - R_{s}^{\ell} i_{ds}^{r}(t) + L_{q}P_{p} i_{qs}^{r}(t) \omega_{m}(t) \right]
         \\
-        \frac{di_{ds}^{r}(t)}{dt} & = \frac{1}{L_{d}} \Big[\Big(v^{r*}_{ds} -   L_{q}P_{p} i_{qs}^{r}(t) \omega_{m}(t) \Big) - R_{s}^{\ell} i_{ds}^{r}(t) + L_{q}P_{p} i_{qs}^{r}(t) \omega_{m}(t) \Big]
+        \frac{di_{ds}^{r}(t)}{dt} & = \frac{1}{L_{d}} \Big[\Big(v'^{r}_{ds} -   L_{q}P_{p} i_{qs}^{r}(t) \omega_{m}(t) \Big) - R_{s}^{\ell} i_{ds}^{r}(t) + L_{q}P_{p} i_{qs}^{r}(t) \omega_{m}(t) \Big]
         \\
-        \frac{di_{ds}^{r}(t)}{dt} & = \frac{1}{L_{d}} \Big[ v^{r*}_{ds} \cancel{ -  L_{q}P_{p} i_{qs}^{r}(t) \omega_{m}(t)  } - R_{s}^{\ell}{i_{ds}^{r}(t) } + \cancel{ L_{q}P_{p} i_{qs}^{r}(t) \omega_{m}(t)  }\Big] 
+        \frac{di_{ds}^{r}(t)}{dt} & = \frac{1}{L_{d}} \Big[ v'^{r}_{ds} \cancel{ -  L_{q}P_{p} i_{qs}^{r}(t) \omega_{m}(t)  } - R_{s}^{\ell}{i_{ds}^{r}(t) } + \cancel{ L_{q}P_{p} i_{qs}^{r}(t) \omega_{m}(t)  }\Big]
     \end{align*}
-Ahora se evaluará el comportamiento con las siguientes consignas escalón de $v^{r*}_{ds}$:
+Ahora se evaluará el comportamiento con las siguientes consignas escalón de $v'^{r}_{ds}$:
 \begin{figure}[!htbp]
     \centering
 \includegraphics[width=0.5\linewidth]{attachments/Consigna vds Positiva.png}
-    \caption{Consigna escalón de $v^{r*}_{ds}$ positiva en $t=0,5\;s$}
+    \caption{Consigna escalón de $v'^{r}_{ds}$ positiva en $t=0,5\;s$}
     \label{fig:consiga positiva de vds}
     \par\medskip
     \includegraphics[width=0.5\linewidth]{attachments/Consigna vds Nula.png}
-    \caption{Consigna de $v^{r*}_{ds}$ nula}
+    \caption{Consigna de $v'^{r}_{ds}$ nula}
     \label{fig:consigna nula de vds}
     \par\medskip
     \includegraphics[width=0.5\linewidth]{attachments/Consigna vds Negativa.png}
-    \caption{Consigna escalón de $v^{r*}_{ds}$ negativa en $t=0,5\;s$}
+    \caption{Consigna escalón de $v'^{r}_{ds}$ negativa en $t=0,5\;s$}
     \label{fig:consiga negativa de vds}
 \end{figure}
-En las siguientes imágenes se verá el comportamiento de distintas variables del Modelo LTI equivalente aumentado con las distintas consignas de $v_{ds}^{r}*$, primero se verá aquellas en las que es indistinta la consigna de $v^{r*}_{ds}$ y luego aquellas en las que el comportamiento varía:
+En las siguientes imágenes se verá el comportamiento de distintas variables del Modelo LTI equivalente aumentado con las distintas consignas de $v'^{r}_{ds}$, primero se verá aquellas en las que es indistinta la consigna de $v'^{r}_{ds}$ y luego aquellas en las que el comportamiento varía:
 \FloatBarrier
 \paragraph{Variables invariantes con la consigna}
 Las curvas de posición, velocidad y corriente en cuadratura prácticamente se superponen para las tres consignas de tensión del eje directo.
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.86\linewidth,height=0.40\textheight,keepaspectratio]{attachments/Compa_consigna_vd_posici_ang.png}
-    \caption{Comparación del comportamiento de la posición angular con las distintas consignas de $v_{ds}^{r*}$ en el modelo LTI equivalente aumentado }
+    \caption{Comparación del comportamiento de la posición angular con las distintas consignas de $v'^{r}_{ds}$ en el modelo LTI equivalente aumentado }
     \label{fig:comparacion posicion ang con consigna vd LTI}
 \end{figure}
 \begin{figure}[!htbp]
     \centering
     % El título y la unidad originales corresponden a posición; la leyenda identifica las curvas como velocidad.
     \includegraphics[trim=12bp 0 0 12bp,clip,width=0.86\linewidth,height=0.40\textheight,keepaspectratio]{attachments/Compa_consigna_vd_velocidad_ang.png}
-    \caption{Velocidad angular $\omega_m$ (rad/s) del modelo LTI equivalente aumentado para las tres consignas de $v_{ds}^{r*}$.}
+    \caption{Velocidad angular $\omega_m$ (rad/s) del modelo LTI equivalente aumentado para las tres consignas de $v'^{r}_{ds}$.}
     \label{fig:comparacion velocidad ang con consigna vd LTI}
 \end{figure}
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.86\linewidth,height=0.40\textheight,keepaspectratio]{attachments/Compa_consigna_vd_Iq.png}
-    \caption{Comparación del comportamiento de la corriente virtual Iq con las distintas consignas de $v_{ds}^{r*}$}
+    \caption{Comparación del comportamiento de la corriente virtual Iq con las distintas consignas de $v'^{r}_{ds}$}
     \label{fig:comparacion Iq con consigna vd}
 \end{figure}
 \FloatBarrier
@@ -1919,13 +2000,13 @@ Las curvas de posición, velocidad y corriente en cuadratura prácticamente se s
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.86\linewidth,height=0.40\textheight,keepaspectratio]{attachments/Compa_consigna_vd_tempe_estator.png}
-    \caption{Comparación del comportamiento de la Temperatura del estator con las distintas consignas de $v_{ds}^{r*}$ en el modelo LTI equivalente aumentada}
+    \caption{Comparación del comportamiento de la Temperatura del estator con las distintas consignas de $v'^{r}_{ds}$ en el modelo LTI equivalente aumentada}
     \label{fig:comparacion Temp estator con consigna vd LTI}
 \end{figure}
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.86\linewidth,height=0.40\textheight,keepaspectratio]{attachments/Compa_consigna_vd_Id.png}
-    \caption{Comparación del comportamiento de la corriente virtual Id con las distintas consignas de $v_{ds}^{r*}$ en el modelo LTI equivalente aumentad}
+    \caption{Comparación del comportamiento de la corriente virtual Id con las distintas consignas de $v'^{r}_{ds}$ en el modelo LTI equivalente aumentad}
     \label{fig:comparacion Id con consigna vd LTI}
 \end{figure}
 Como el sistema LTI equivalente aumentado está desacoplado del eje $d$ las únicas variaciones que se han encontrado fueron en la corriente virtual $i_{ds}^r$,  y por consecuencia en la Temperatura del Estator, que depende del cuadrado de las corrientes virtuales $i_{ds}^r$ y $i_{qs}^r$.
@@ -1936,56 +2017,56 @@ Ahora se verás las gráficas del comportamiento de las variables del Modelo NL 
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.86\linewidth,height=0.40\textheight,keepaspectratio]{attachments/Compa_consigna_vd_posici_ang_MODELO NL.png}
-    \caption{Comparación del comportamiento de la posición angular con las distintas consignas de $v_{ds}^{r*}$ en el modelo NL con ley complementaria}
+    \caption{Comparación del comportamiento de la posición angular con las distintas consignas de $v'^{r}_{ds}$ en el modelo NL con ley complementaria}
     \label{fig:comparacion posicion ang con consigna vd NL}
 \end{figure}
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.86\linewidth,height=0.40\textheight,keepaspectratio]{attachments/Compa_consigna_vd_velocidad_ang_MODELO NL.png}
-    \caption{Comparación del comportamiento de la velocidad angular con las distintas consignas de $v_{ds}^{r*}$ en el modelo NL con ley complementaria}
+    \caption{Comparación del comportamiento de la velocidad angular con las distintas consignas de $v'^{r}_{ds}$ en el modelo NL con ley complementaria}
     \label{fig:comparacion velocidad ang con consigna vd NL}
 \end{figure}
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.86\linewidth,height=0.40\textheight,keepaspectratio]{attachments/Compa_consigna_vd_Iq_MODELO NL.png}
-    \caption{Comparación del comportamiento de la corriente virtual Iq con las distintas consignas de $v_{ds}^{r*}$ en el modelo NL con ley complementaria}
+    \caption{Comparación del comportamiento de la corriente virtual Iq con las distintas consignas de $v'^{r}_{ds}$ en el modelo NL con ley complementaria}
     \label{fig:comparacion Iq con consigna vd NL}
 \end{figure}
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.86\linewidth,height=0.40\textheight,keepaspectratio]{attachments/Compa_consigna_vd_tempe_estator_MODELO NL.png}
-    \caption{Comparación del comportamiento de la temperatura del estator con las distintas consignas de $v_{ds}^{r*}$ en el modelo NL con ley complementaria}
+    \caption{Comparación del comportamiento de la temperatura del estator con las distintas consignas de $v'^{r}_{ds}$ en el modelo NL con ley complementaria}
     \label{fig:comparacion tempe estator con consigna vd NL}
 \end{figure}
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.86\linewidth,height=0.40\textheight,keepaspectratio]{attachments/Compa_consigna_vd_Id_MODELO NL.png}
-    \caption{Comparación del comportamiento de la corriente virtual Id con las distintas consignas de $v_{ds}^{r*}$ en el modelo NL con ley complementaria}
+    \caption{Comparación del comportamiento de la corriente virtual Id con las distintas consignas de $v'^{r}_{ds}$ en el modelo NL con ley complementaria}
     \label{fig:comparacion Id con consigna vd NL}
 \end{figure}
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.86\linewidth,height=0.40\textheight,keepaspectratio]{attachments/Compa_consigna_vd_torque_motor_MODELO NL.png}
-    \caption{Comparación del comportamiento del Torque Motor con las distintas consignas de $v_{ds}^{r*}$ en el modelo NL con ley complementaria}
+    \caption{Comparación del comportamiento del Torque Motor con las distintas consignas de $v'^{r}_{ds}$ en el modelo NL con ley complementaria}
     \label{fig:comparacion Tm con consigna vd NL}
     \par\medskip
     \includegraphics[width=0.86\linewidth,height=0.40\textheight,keepaspectratio]{attachments/Compa_consigna_vd_torque_motor_MODELO NL_DETALLE.png}
-    \caption{DETALLE: Comparación del comportamiento del Torque Motor con las distintas consignas de $v_{ds}^{r*}$ en el modelo NL con ley complementaria}
+    \caption{DETALLE: Comparación del comportamiento del Torque Motor con las distintas consignas de $v'^{r}_{ds}$ en el modelo NL con ley complementaria}
     \label{fig:comparacion Tm con consigna vd NL DETALLE}
 \end{figure}
 
 \clearpage
-Es posible ver que la aplicación de una consigna de tensión $v_{ds}^r$ modifica la dinámica del accionamiento al alterar el flujo magnético interno de la máquina. Hay 2 casos que son:
+Es posible ver que la aplicación de una consigna de tensión $v'^{r}_{ds}$ modifica la dinámica del accionamiento al alterar el flujo magnético interno de la máquina. Hay 2 casos que son:
 \begin{itemize}
-    \item Field forcing $(v^r_{ds}>0)$
+    \item Field forcing $(v'^{r}_{ds}>0)$
 
     El flujo aumenta y el motor desarrolla un torque levemente mayor, generando una repuesta algo más rápida pero con mayores transitorios.
 
-    \item Field weakening $(v^r_{ds}<0)$
+    \item Field weakening $(v'^{r}_{ds}<0)$
 
     El flujo disminuye, reduciendo el torque disponible y produciendo una respuesta más amortiguada, aunque permitiendo alcanzar velocidades ligeramente superiores.
 \end{itemize}
-El calentamiento del estator depende tanto del módulo como del signo de la consigna en el eje directo. En debilitamiento de campo ($v_{ds}^{r*} < 0$) la temperatura crece más que en reforzamiento ($v_{ds}^{r*} > 0$), ya que al reducirse el torque disponible el motor exige una mayor corriente $i_{qs}^r$ para sostener la carga, incrementando las pérdidas por efecto Joule en el bobinado.
+El calentamiento del estator depende tanto del módulo como del signo de la consigna en el eje directo. En debilitamiento de campo ($v'^{r}_{ds} < 0$) la temperatura crece más que en reforzamiento ($v'^{r}_{ds} > 0$), ya que al reducirse el torque disponible el motor exige una mayor corriente $i_{qs}^r$ para sostener la carga, incrementando las pérdidas por efecto Joule en el bobinado.
 % ============================================================================= %
 % [Start 10/11/2026]
 \clearpage
@@ -2319,7 +2400,7 @@ i_{0s}^{*r}(t) & = 0
 \end{aligned}
 \end{equation}
 
-La corriente en cuadratura permite regular el torque útil, mientras que la corriente directa modifica el campo magnético y la corriente homopolar solo introduce pérdidas. Aunque puede considerarse el caso $i_{ds}^{*r}(t) \neq 0$ para debilitar o reforzar el campo (\textit{field weakening} o \textit{field forcing}, según el signo de la corriente), el estudio comienza con $i_{ds}^{*r}(t) = 0$.
+La referencia de corriente en cuadratura se calcula a partir del torque solicitado y de la contribución del eje directo. En una máquina con saliencia, la corriente directa interviene en el torque de reluctancia mediante el término $(L_d-L_q)i_{ds}^{r}$, además de modificar el flujo magnético. Por ello, el desarrollo conserva la dependencia respecto de $i_{ds}^{*r}$ y admite referencias directas no nulas; la elección $i_{ds}^{*r}=0$ de \eqref{eq:referencias-corriente} es un caso particular de ensayo. La corriente homopolar se referencia a cero porque, bajo las hipótesis del modelo, no contribuye al torque y aumenta las pérdidas Joule.
 
 Para compensar la fricción viscosa equivalente y el torque gravitatorio de la carga, se retoma la ecuación de la velocidad angular del motor:
 
@@ -2339,16 +2420,18 @@ El torque $T_{dl}$ constituye una \textbf{perturbación de la carga mecánica}, 
 \begin{align}
 T_{m}(t) & = T_{m}^{*}(t) +b_{eq}\omega_{m}(t) + \frac{k_{l}g}{r} \sin \left( \frac{1}{r} \theta_{m}(t)  \right)
 \label{eq:torque-compensado} \\
-T_{m}(t) & \approx \frac{3}{2}P_{p} \Big[ \lambda_{m}^{'r} + \Big( L_{d}-L_{q} \Big)i_{ds}^{r}(t) \Big] i_{qs}^{*r}(t)
+T_{m}(t) & \approx \frac{3}{2}P_{p} \Big[ \lambda_{m}^{'r} + \Big( L_{d}-L_{q} \Big)i_{ds}^{*r}(t) \Big] i_{qs}^{*r}(t)
 \notag
 \end{align}
 
-Al despejar la referencia de corriente en cuadratura, se obtiene:
+Esta expresión supone que los lazos internos siguen sus referencias, de modo que $i_{ds}^{r}\approx i_{ds}^{*r}$ e $i_{qs}^{r}\approx i_{qs}^{*r}$. La ecuación física \eqref{eq:dinamica-mecanica-torque} conserva las corrientes reales. Al despejar la referencia de corriente en cuadratura bajo esta hipótesis, se obtiene:
 
 \begin{equation}
 \label{eq:referencia-iq}
-i_{qs}^{*r}(t) = \frac{T_{m}^{*}(t) +b_{eq}\omega_{m}(t) + \frac{k_{l}g}{r} \sin \left( \frac{1}{r} \theta_{m}(t)  \right)}{\frac{3}{2}P_{p} \Big[ \lambda_{m}^{'r} + \Big( L_{d}-L_{q} \Big)i_{ds}^{r}(t) \Big]}
+i_{qs}^{*r}(t) = \frac{T_{m}^{*}(t) +b_{eq}\omega_{m}(t) + \frac{k_{l}g}{r} \sin \left( \frac{1}{r} \theta_{m}(t)  \right)}{\frac{3}{2}P_{p} \Big[ \lambda_{m}^{'r} + \Big( L_{d}-L_{q} \Big)i_{ds}^{*r}(t) \Big]}
 \end{equation}
+
+En la implementación de Simulink, el bloque \texttt{Lazo\_Torque} utiliza la corriente directa medida $i_{ds}^{r}$, reconstruida a partir de las corrientes de fase mediante Park, en lugar de su referencia en el denominador de \eqref{eq:referencia-iq}. Así, el cálculo de $i_{qs}^{*r}$ tiene en cuenta el valor efectivo de la corriente directa durante el transitorio. Ambas expresiones coinciden cuando $i_{ds}^{r}=i_{ds}^{*r}$.
 
 \begin{figure}[!htbp]
     \centering
