@@ -74,8 +74,15 @@
 
 \renewcommand{\figurename}{Figura}
 \captionsetup[figure]{width=0.9\linewidth,skip=6pt}
-\setlength{\floatsep}{12pt plus 4pt minus 2pt}
-\setlength{\textfloatsep}{14pt plus 4pt minus 3pt}
+\setlength{\floatsep}{9pt plus 3pt minus 2pt}
+\setlength{\textfloatsep}{11pt plus 3pt minus 2pt}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.72}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.65}
 
 % Separacion entre figuras en paginas dedicadas a flotantes.
 \makeatletter
@@ -1749,7 +1756,7 @@ carga, convergiendo luego a valores cuasi estacionarios acordes al régimen de o
 
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=0.86\linewidth,height=0.40\textheight,keepaspectratio]{attachments/Compa_NL_LTI_Temp_estator.png}
+    \includegraphics[width=0.75\linewidth,height=0.40\textheight,keepaspectratio]{attachments/Compa_NL_LTI_Temp_estator.png}
     \caption{Evolución temporal de la temperatura del bobinado del estator $T_s^{\circ}(t)$: comparación entre el modelo no lineal desacoplado mediante realimentación y el modelo LTI equivalente aumentado.}
     \label{fig:comparacion-temperatura}
 \end{figure}
@@ -1760,16 +1767,48 @@ Al evaluar los comportamientos de los sistemas muestran que las respuestas diná
 
 En general las mínimas diferencias se deben a que en el modelo LTI se supuesto la ($R_s$) Resistencia del estator constante pese a que ésta varía con la temperatura del estator que varía con las solicitaciones que se da al motor, como la variación de la Resistencia del estator respecto a la Temperatura es poco significativa. En consecuencia en la situación planteada la aproximación resulta válida pero si se planteara una situación con más exigencias o si las exigencias durarán más tiempo, situaciones en las que se presenta mayor variación de la Temperatura, si tendriamos diferencias más significativa entre ambos modelos.
 
-\paragraph{Curva paramétrica de torque vs velocidad}\mbox{}\\
+\paragraph{Curva paramétrica de torque vs velocidad}
+%\mbox{}\\
+
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=0.75\linewidth]{attachments/Cuadrantes de Operación.png}
+    \includegraphics[width=0.55\linewidth]{attachments/Cuadrantes de Operación.png}
     \caption{Trayectoria del torque electromagnético $T_m$ en función de la velocidad angular $\omega_m$ durante el ensayo dinámico, con identificación de los cuatro cuadrantes de operación. Se comparan el modelo no lineal desacoplado (línea azul continua) y el modelo LTI equivalente (línea roja discontinua).}
     \label{fig:cuadrantes-operacion}
 \end{figure}
 
 
-\FloatBarrier
+La Figura~\ref{fig:cuadrantes-operacion} representa los pares
+$(\omega_m(t),T_m(t))$ obtenidos en cada instante. Con
+$v'^{r}_{ds}=0$ e $i_{ds}^{r}(0)=0$, la ley de desacoplamiento
+mantiene idealmente nula la corriente del eje directo y el torque
+resulta proporcional a $i_{qs}^{r}$. Durante el primer escalón de
+tensión, la corriente y el torque aumentan con rapidez mientras
+la velocidad todavía es baja. A medida que el rotor acelera,
+crece la fuerza contraelectromotriz y disminuye la corriente de
+cuadratura. Cuando se retira la tensión en $t=0.7\,\mathrm{s}$,
+el rotor aún gira en sentido directo y la fuerza contraelectromotriz
+lleva la corriente a valores negativos. Así se traza el arco de
+frenado en el plano torque--velocidad.
+
+Las Tablas~\ref{tab:transitorios-iq-nl} y~\ref{tab:transitorios-iq-lti}
+muestran que, después del escalón de $t=0.1\,\mathrm{s}$, la corriente
+alcanza $13.43\,\mathrm{A}$ en el NL y $11.73\,\mathrm{A}$ en el LTI.
+Al retirar la tensión se obtienen mínimos de $-12.76\,\mathrm{A}$ y
+$-11.50\,\mathrm{A}$, respectivamente. Esas diferencias breves se
+reflejan directamente en el torque y hacen más pronunciados los arcos
+del NL, incluso cuando las velocidades se aproximan entre escalones.
+
+En el modelo de simulación \texttt{Comparaciones.slx}, el NL actualiza
+$R_s$ con la
+temperatura del estator e incluye el torque gravitatorio dependiente
+de $\theta_m$. El LTI utiliza la resistencia constante $R_s^\ell$ y
+recibe como perturbación el torque de carga programado.
+La resistencia modifica la evolución de $i_{qs}^{r}$ y, por tanto,
+del torque electromagnético. El torque gravitatorio modifica la
+aceleración y, a través de la velocidad, la fuerza contraelectromotriz.
+Ambos efectos inciden en el recorrido de los transitorios.
+
 Se procede a analizar la curva $T_m$ vs. $\omega_m$ y se confirma la capacidad del sistema para operar la máquina en los cuatro cuadrantes de manera estable o sea puede funcionar como motor y como freno en ambos sentidos de giro. 
 \begin{itemize}
   \item Cuadrante I (Motor Directo, $T_m>0,\; \omega_m>0)$:
@@ -1860,6 +1899,7 @@ $t_{event}$ (s) & $y_0$ (\text{rad/s}) & $y_f$ (\text{rad/s}) & $y_{pico}$ (\tex
 \begin{table}[htbp]
     \centering
 \caption{Resultados dinámicos de la corriente $i_{qs}^r$ (Modelo NL Desacoplado)}
+\label{tab:transitorios-iq-nl}
 \begin{tabular}{|c|c|c|c|c|c|c|}
 \hline
 $t_{event}$ (s) & $y_0$ (\text{A}) & $y_f$ (\text{A}) & $y_{pico}$ (\text{A}) & $\text{RiseTime}_{10-90}$ (s) & $\text{SettlingTime}_{\pm 1\%}$ (s) & $\text{Overshoot}$ (\%) \\
@@ -1891,6 +1931,7 @@ $t_{event}$ (s) & $y_0$ (\text{A}) & $y_f$ (\text{A}) & $y_{pico}$ (\text{A}) & 
 \begin{table}[htbp]
     \centering
 \caption{Resultados dinámicos de la corriente $i_{qs}^r$ (Modelo LTI Aumentado)}
+\label{tab:transitorios-iq-lti}
 \begin{tabular}{|c|c|c|c|c|c|c|}
 \hline
 $t_{event}$ (s) & $y_0$ (\text{A}) & $y_f$ (\text{A}) & $y_{pico}$ (\text{A}) & $\text{RiseTime}_{10-90}$ (s) & $\text{SettlingTime}_{\pm 1\%}$ (s) & $\text{Overshoot}$ (\%) \\
@@ -2055,7 +2096,7 @@ Ahora se verás las gráficas del comportamiento de las variables del Modelo NL 
     \label{fig:comparacion Tm con consigna vd NL DETALLE}
 \end{figure}
 
-\clearpage
+\FloatBarrier
 Es posible ver que la aplicación de una consigna de tensión $v'^{r}_{ds}$ modifica la dinámica del accionamiento al alterar el flujo magnético interno de la máquina. Hay 2 casos que son:
 \begin{itemize}
     \item Field forcing $(v'^{r}_{ds}>0)$
@@ -3411,8 +3452,8 @@ El sensor térmico se modela como un filtro pasa bajos de primer orden de gananc
 
 En el dominio del tiempo, la ecuación diferencial asociada es $\tau \frac{dy(t)}{dt} + y(t) = u(t)$.
 Con la constante de tiempo especificada $\tau = 20\;s$ ($1/\tau = 0,05\;s^{-1}$), y siguiendo la recomendación de calibración inicial para evitar transitorios ficticios de medición, se asigna al integrador una condición inicial externa igual a la temperatura inicial del bobinado ($ T^\circ_s(0) = T^\circ_{amb}=20^\circ C$).
-\FloatBarrier
-\begin{figure}
+
+\begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.5\linewidth]{sensor_real_temp.jpg}
     \caption{Filtro de primer orden del sensor de temperatura}
@@ -3429,24 +3470,16 @@ Al incorporar los filtros pasa bajos con las frecuencias naturales nominales ($\
     \item \textbf{Pérdida de margen de fase en los lazos de corriente:} Los polos del sensor de corriente ($\omega_{n,i} = 6000\text{ rad/s}$, $t_{d,i} \approx 0,33\text{ ms}$) quedan muy próximos a los polos de diseño del lazo cerrado de corriente ($p_i = -5000\text{ rad/s}$), reduciendo el margen de fase y degradando la estabilidad.
     \item \textbf{Divergencia de las variables simuladas ($\omega_n \times 1$):} En $t = 1,142\text{ s}$ se producen picos transitorios no físicos en corrientes ($\sim 600\text{ A}$), tensiones ($10^{16}$--$10^{17}\text{ V}$) y torque ($-2 \times 10^8\text{ N}\cdot\text{m}$). Por efecto de los integradores del sistema, este impulso provoca que la posición estimada $\hat{\theta}_m(t)$ diverja linealmente ($-3,2 \times 10^5\text{ rad}$) y que la temperatura estimada $T^\circ_s(t)$ crezca cuadráticamente ($10^{12}\text{ }^\circ\text{C}$).
 \end{enumerate}
-\FloatBarrier
-\begin{figure}[!htbp]
-    \centering
-    \includegraphics[width=0.88\linewidth,height=0.39\textheight,keepaspectratio]{attachments/posicion con sensor real x1.png}
-    \caption{Posición Angular con y sin estimación con sensores no ideales}
-    \label{fig:posicion angular sensor no ideal}
-    \par\medskip
-    \includegraphics[width=0.88\linewidth,height=0.39\textheight,keepaspectratio]{attachments/velocidad con sensor real x1.png}
-    \caption{Velocidad Angular con y sin estimación con sensores no ideales}
-    \label{fig:velocidad angular sensor no ideal}
-\end{figure}
 
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.78\linewidth,height=0.26\textheight,keepaspectratio]{attachments/temperatura con sensor real x1.png}
     \caption{Temperatura del estator con y sin estimación, con sensores no ideales y frecuencias nominales.}
     \label{fig:temperatura-sensor-real-x1}
-    \par\medskip
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
     \includegraphics[width=0.78\linewidth,height=0.26\textheight,keepaspectratio]{attachments/Idq0 con sensor real x1.png}
     \caption{Corrientes virtuales $i_{dq0}$ con y sin estimación con sensores no ideales}
     \label{fig:corrientes virtuales sensor real}
@@ -3455,6 +3488,7 @@ Al incorporar los filtros pasa bajos con las frecuencias naturales nominales ($\
     \caption{Corrientes reales $i_{abc}$ con y sin estimación con sensores no ideales}
     \label{fig:corrientes reales sensor real}
 \end{figure}
+
 \FloatBarrier
 \paragraph{Conclusiones de simulaciones con ($\omega _n \times2$  )}
 Se evalúa el efecto de incrementar las frecuencias naturales de los sensores de posición y corriente.
@@ -3731,13 +3765,6 @@ Finalmente, la Figura~\ref{fig:sistema-final-discretizado} presenta la integraci
     \includegraphics[width=0.88\linewidth]{attachments/Discreto/tensiones_reales_discreto.png}
     \caption{Consignas de tensión trifásica (arriba) y tensiones trifásicas a la salida del inversor (abajo) con el controlador discreto.}
     \label{fig:discreto-tensiones}
-\end{figure}
-
-\begin{figure}[!htbp]
-    \centering
-    \includegraphics[width=0.88\linewidth]{attachments/Discreto/saturacion_tension_discreto.png}
-    \caption{Consigna de tensión y tensión de salida de la fase $c$ durante un intervalo de saturación del inversor.}
-    \label{fig:discreto-saturacion}
 \end{figure}
 
 \begin{figure}[!htbp]
