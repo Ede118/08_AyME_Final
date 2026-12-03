@@ -74,8 +74,15 @@
 
 \renewcommand{\figurename}{Figura}
 \captionsetup[figure]{width=0.9\linewidth,skip=6pt}
-\setlength{\floatsep}{12pt plus 4pt minus 2pt}
-\setlength{\textfloatsep}{14pt plus 4pt minus 3pt}
+\setlength{\floatsep}{9pt plus 3pt minus 2pt}
+\setlength{\textfloatsep}{11pt plus 3pt minus 2pt}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.72}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.65}
 
 % Separacion entre figuras en paginas dedicadas a flotantes.
 \makeatletter
@@ -1261,7 +1268,7 @@ El modelo dinámico LTI equivalente en el espacio de estados se expresa de la fo
 
 \begin{figure}[!htbp]
     \centering
-    \diagramaLTI{0}
+    \includegraphics[width=\linewidth,height=0.36\textheight,keepaspectratio]{attachments/ltiequivalente.jpg}
     \caption{Diagrama del sistema LTI reducido con entrada $v'^{r}_{qs}$ y subsistema térmico auxiliar.}
     \label{fig:ltiequivalente}
 \end{figure}
@@ -1336,7 +1343,7 @@ w(t)
 
 \begin{figure}[!htbp]
     \centering
-    \diagramaLTI{1}
+    \includegraphics[width=\linewidth,height=0.43\textheight,keepaspectratio]{attachments/ltiaumentado.jpg}
     \caption{Diagrama del sistema LTI aumentado con entradas independientes $v'^{r}_{qs}$ y $v'^{r}_{ds}$ y subsistema térmico auxiliar.}
     \label{fig:ltiaumentado}
 \end{figure}
@@ -1523,8 +1530,8 @@ $T^\circ_s(\circ C) $&$ R^\ell_s $&$ p_1 $&$ p_2 $&$ z $\\
 
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=0.66\linewidth,height=0.34\textheight,keepaspectratio]{attachments/polosyceros.png}
-    \caption{Polos y Ceros del sistema variando la Temperatura con $J_{eq}=19,78*10^{-6}$ (mínimo)}
+    \includegraphics[width=1\linewidth,height=0.34\textheight,keepaspectratio]{attachments/polosyceros.png}
+    \caption{Polos y Ceros del sistema variando la Temperatura con $J_{eq}=19,78\cdot 10^{-6}$ (mínimo)}
     \label{fig:polos-ceros-temperatura}
 \end{figure}
 
@@ -1749,7 +1756,7 @@ carga, convergiendo luego a valores cuasi estacionarios acordes al régimen de o
 
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=0.86\linewidth,height=0.40\textheight,keepaspectratio]{attachments/Compa_NL_LTI_Temp_estator.png}
+    \includegraphics[width=0.75\linewidth,height=0.40\textheight,keepaspectratio]{attachments/Compa_NL_LTI_Temp_estator.png}
     \caption{Evolución temporal de la temperatura del bobinado del estator $T_s^{\circ}(t)$: comparación entre el modelo no lineal desacoplado mediante realimentación y el modelo LTI equivalente aumentado.}
     \label{fig:comparacion-temperatura}
 \end{figure}
@@ -1760,16 +1767,48 @@ Al evaluar los comportamientos de los sistemas muestran que las respuestas diná
 
 En general las mínimas diferencias se deben a que en el modelo LTI se supuesto la ($R_s$) Resistencia del estator constante pese a que ésta varía con la temperatura del estator que varía con las solicitaciones que se da al motor, como la variación de la Resistencia del estator respecto a la Temperatura es poco significativa. En consecuencia en la situación planteada la aproximación resulta válida pero si se planteara una situación con más exigencias o si las exigencias durarán más tiempo, situaciones en las que se presenta mayor variación de la Temperatura, si tendriamos diferencias más significativa entre ambos modelos.
 
-\paragraph{Curva paramétrica de torque vs velocidad}\mbox{}\\
+\paragraph{Curva paramétrica de torque vs velocidad}
+%\mbox{}\\
+
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=0.75\linewidth]{attachments/Cuadrantes de Operación.png}
+    \includegraphics[width=0.55\linewidth]{attachments/Cuadrantes de Operación.png}
     \caption{Trayectoria del torque electromagnético $T_m$ en función de la velocidad angular $\omega_m$ durante el ensayo dinámico, con identificación de los cuatro cuadrantes de operación. Se comparan el modelo no lineal desacoplado (línea azul continua) y el modelo LTI equivalente (línea roja discontinua).}
     \label{fig:cuadrantes-operacion}
 \end{figure}
 
 
-\FloatBarrier
+La Figura~\ref{fig:cuadrantes-operacion} representa los pares
+$(\omega_m(t),T_m(t))$ obtenidos en cada instante. Con
+$v'^{r}_{ds}=0$ e $i_{ds}^{r}(0)=0$, la ley de desacoplamiento
+mantiene idealmente nula la corriente del eje directo y el torque
+resulta proporcional a $i_{qs}^{r}$. Durante el primer escalón de
+tensión, la corriente y el torque aumentan con rapidez mientras
+la velocidad todavía es baja. A medida que el rotor acelera,
+crece la fuerza contraelectromotriz y disminuye la corriente de
+cuadratura. Cuando se retira la tensión en $t=0.7\,\mathrm{s}$,
+el rotor aún gira en sentido directo y la fuerza contraelectromotriz
+lleva la corriente a valores negativos. Así se traza el arco de
+frenado en el plano torque--velocidad.
+
+Las Tablas~\ref{tab:transitorios-iq-nl} y~\ref{tab:transitorios-iq-lti}
+muestran que, después del escalón de $t=0.1\,\mathrm{s}$, la corriente
+alcanza $13.43\,\mathrm{A}$ en el NL y $11.73\,\mathrm{A}$ en el LTI.
+Al retirar la tensión se obtienen mínimos de $-12.76\,\mathrm{A}$ y
+$-11.50\,\mathrm{A}$, respectivamente. Esas diferencias breves se
+reflejan directamente en el torque y hacen más pronunciados los arcos
+del NL, incluso cuando las velocidades se aproximan entre escalones.
+
+En el modelo de simulación \texttt{Comparaciones.slx}, el NL actualiza
+$R_s$ con la
+temperatura del estator e incluye el torque gravitatorio dependiente
+de $\theta_m$. El LTI utiliza la resistencia constante $R_s^\ell$ y
+recibe como perturbación el torque de carga programado.
+La resistencia modifica la evolución de $i_{qs}^{r}$ y, por tanto,
+del torque electromagnético. El torque gravitatorio modifica la
+aceleración y, a través de la velocidad, la fuerza contraelectromotriz.
+Ambos efectos inciden en el recorrido de los transitorios.
+
 Se procede a analizar la curva $T_m$ vs. $\omega_m$ y se confirma la capacidad del sistema para operar la máquina en los cuatro cuadrantes de manera estable o sea puede funcionar como motor y como freno en ambos sentidos de giro. 
 \begin{itemize}
   \item Cuadrante I (Motor Directo, $T_m>0,\; \omega_m>0)$:
@@ -1860,6 +1899,7 @@ $t_{event}$ (s) & $y_0$ (\text{rad/s}) & $y_f$ (\text{rad/s}) & $y_{pico}$ (\tex
 \begin{table}[htbp]
     \centering
 \caption{Resultados dinámicos de la corriente $i_{qs}^r$ (Modelo NL Desacoplado)}
+\label{tab:transitorios-iq-nl}
 \begin{tabular}{|c|c|c|c|c|c|c|}
 \hline
 $t_{event}$ (s) & $y_0$ (\text{A}) & $y_f$ (\text{A}) & $y_{pico}$ (\text{A}) & $\text{RiseTime}_{10-90}$ (s) & $\text{SettlingTime}_{\pm 1\%}$ (s) & $\text{Overshoot}$ (\%) \\
@@ -1891,6 +1931,7 @@ $t_{event}$ (s) & $y_0$ (\text{A}) & $y_f$ (\text{A}) & $y_{pico}$ (\text{A}) & 
 \begin{table}[htbp]
     \centering
 \caption{Resultados dinámicos de la corriente $i_{qs}^r$ (Modelo LTI Aumentado)}
+\label{tab:transitorios-iq-lti}
 \begin{tabular}{|c|c|c|c|c|c|c|}
 \hline
 $t_{event}$ (s) & $y_0$ (\text{A}) & $y_f$ (\text{A}) & $y_{pico}$ (\text{A}) & $\text{RiseTime}_{10-90}$ (s) & $\text{SettlingTime}_{\pm 1\%}$ (s) & $\text{Overshoot}$ (\%) \\
@@ -2055,7 +2096,7 @@ Ahora se verás las gráficas del comportamiento de las variables del Modelo NL 
     \label{fig:comparacion Tm con consigna vd NL DETALLE}
 \end{figure}
 
-\clearpage
+\FloatBarrier
 Es posible ver que la aplicación de una consigna de tensión $v'^{r}_{ds}$ modifica la dinámica del accionamiento al alterar el flujo magnético interno de la máquina. Hay 2 casos que son:
 \begin{itemize}
     \item Field forcing $(v'^{r}_{ds}>0)$
@@ -2512,7 +2553,7 @@ iniciales y la perturbación de carga aplicada a ambas ramas.
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.95\linewidth]
-        {attachments/Estímulos de Entrada para Simulación Modulador Torque Equiv.pdf}
+        {attachments/Estimulos de Entrada para Simulacion Modulador Torque Equiv.png}
     \caption{Consigna de torque del motor (arriba) y perturbación de torque de carga (abajo) en el ensayo comparativo. La consigna de tensión de la otra rama sigue la secuencia temporal de la Figura~\ref{fig:entradas-modulador-tension}.}
     \label{fig:entrada-modulador-torque-equiv}
 \end{figure}
@@ -2760,7 +2801,7 @@ característico:
     = s^3
     +\frac{K_d^{\mathrm{mov}}}{J_{eq}(m_l)}s^2
     +\frac{K_p^{\mathrm{mov}}}{J_{eq}(m_l)}s
-    +\frac{K_i^{\mathrm{mov}}}{J_{eq}(m_l)}.
+    +\frac{K_i^{\mathrm{mov}}}{J_{eq}(m_l)}
 \end{equation}
 
 La Figura~\ref{fig:migracion-polos-masa} muestra la migración
@@ -2779,11 +2820,11 @@ compensación mecánica exacta.
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.95\linewidth]
-        {attachments/Migracion de polos por variacion de masa.pdf}
+        {attachments/Migracion de polos - Sintonia a carga maxima.png}
     \caption{Migración de los polos del lazo cerrado ideal de
     movimiento al variar la masa de carga entre $0$ y
     $1.5\;\mathrm{kg}$, manteniendo fijas las ganancias
-    calculadas para la carga máxima.}
+    calculadas para la \textbf{carga máxima}.}
     \label{fig:migracion-polos-masa}
 \end{figure}
 
@@ -2854,6 +2895,71 @@ participación en la salida.
 Todos los polos permanecen en el semiplano izquierdo durante
 el barrido, lo que indica estabilidad del modelo ideal analizado.
 
+\noindent\begin{minipage}{\linewidth}
+Para la sintonía a carga nula se emplea
+$J_{eq,\min}=1.97847\times10^{-5}\;\mathrm{kg\,m^2}$, correspondiente
+a $m_l=0\;\mathrm{kg}$. Al aplicar la misma asignación de polos de
+\eqref{eq:ganancias-movimiento}, se obtienen las ganancias
+
+\[
+K_d^{\mathrm{mov}}\approx 0.03957\;\mathrm{\frac{N\,m\,s}{rad}},
+\qquad
+K_p^{\mathrm{mov}}\approx 31.6556\;\mathrm{\frac{N\,m}{rad}},
+\qquad
+K_i^{\mathrm{mov}}\approx 10\,129.78\;\mathrm{\frac{N\,m}{rad\,s}}.
+\]
+\end{minipage}
+
+Las ganancias se mantienen fijas al aumentar la masa de carga. La
+Figura~\ref{fig:migracion-polos-masa-carga-nula} muestra cómo se
+desplazan las raíces de \eqref{eq:polinomio-movimiento} al variar
+$m_l$ entre $0$ y $1.5\;\mathrm{kg}$.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.95\linewidth]
+        {attachments/Migracion de polos - Sintonia a carga nula.png}
+    \caption{Migración de los polos del lazo cerrado ideal de
+    movimiento al variar la masa de carga entre $0$ y
+    $1.5\;\mathrm{kg}$, manteniendo fijas las ganancias
+    calculadas para la \textbf{carga nula}.}
+    \label{fig:migracion-polos-masa-carga-nula}
+\end{figure}
+
+Con la sintonía a carga nula, para $m_l=0$ se obtienen los polos
+de diseño, con un polo real en $-800\;\mathrm{s^{-1}}$ y un par en
+$-600\pm j529.15\;\mathrm{s^{-1}}$. Al aumentar la masa hasta
+$1.5\;\mathrm{kg}$, el polo real se desplaza a
+$-438.22\;\mathrm{s^{-1}}$ y el par conjugado, a
+$-212.62\pm j677.65\;\mathrm{s^{-1}}$. El par se acerca al eje imaginario.
+Su amortiguamiento disminuye de $0.75$ a $0.299$ y la constante de
+tiempo de su envolvente aumenta de $1.667$ a
+$4.703\;\mathrm{ms}$.
+
+Para ambas sintonías las ganancias son positivas y se cumple la
+condición de Routh--Hurwitz
+$K_d^{\mathrm{mov}}K_p^{\mathrm{mov}}>J_{eq}(m_l)K_i^{\mathrm{mov}}$
+en todo el intervalo de cargas. El lazo de movimiento permanece
+estable en el modelo mecánico ideal compensado.
+
+Al aumentar $J_{eq}$, se necesita más torque para producir la misma
+aceleración. Si se mantienen las ganancias calculadas a carga nula,
+los coeficientes $K_d^{\mathrm{mov}}/J_{eq}$,
+$K_p^{\mathrm{mov}}/J_{eq}$ y $K_i^{\mathrm{mov}}/J_{eq}$ del
+polinomio característico se reducen al $43.2\%$ de sus valores
+de diseño al llegar a $1.5\;\mathrm{kg}$. En esa condición,
+la sintonía a carga máxima conserva el amortiguamiento objetivo
+$\zeta=0.75$ y reduce la constante de tiempo del par conjugado
+de $4.703$ a $1.667\;\mathrm{ms}$. Este par es el modo de decaimiento
+más lento en los dos barridos.
+
+Con carga nula, la constante de tiempo del par es de
+$1.667\;\mathrm{ms}$ si se sintoniza para esa masa y de
+$2.198\;\mathrm{ms}$ si se sintoniza a carga máxima. Entre
+las dos sintonías, se elige la de carga máxima porque reduce
+la mayor constante de tiempo observada en el barrido de
+$4.703$ a $2.198\;\mathrm{ms}$. Así se prioriza una atenuación
+más rápida en la condición de decaimiento más lento del lazo ideal.
 
 Finalmente, se presentan los polos del sistema bajo régimen de carga máxima y considerando el Modulador de Torque Equivalente:
 
@@ -3346,8 +3452,8 @@ El sensor térmico se modela como un filtro pasa bajos de primer orden de gananc
 
 En el dominio del tiempo, la ecuación diferencial asociada es $\tau \frac{dy(t)}{dt} + y(t) = u(t)$.
 Con la constante de tiempo especificada $\tau = 20\;s$ ($1/\tau = 0,05\;s^{-1}$), y siguiendo la recomendación de calibración inicial para evitar transitorios ficticios de medición, se asigna al integrador una condición inicial externa igual a la temperatura inicial del bobinado ($ T^\circ_s(0) = T^\circ_{amb}=20^\circ C$).
-\FloatBarrier
-\begin{figure}
+
+\begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.5\linewidth]{sensor_real_temp.jpg}
     \caption{Filtro de primer orden del sensor de temperatura}
@@ -3364,24 +3470,16 @@ Al incorporar los filtros pasa bajos con las frecuencias naturales nominales ($\
     \item \textbf{Pérdida de margen de fase en los lazos de corriente:} Los polos del sensor de corriente ($\omega_{n,i} = 6000\text{ rad/s}$, $t_{d,i} \approx 0,33\text{ ms}$) quedan muy próximos a los polos de diseño del lazo cerrado de corriente ($p_i = -5000\text{ rad/s}$), reduciendo el margen de fase y degradando la estabilidad.
     \item \textbf{Divergencia de las variables simuladas ($\omega_n \times 1$):} En $t = 1,142\text{ s}$ se producen picos transitorios no físicos en corrientes ($\sim 600\text{ A}$), tensiones ($10^{16}$--$10^{17}\text{ V}$) y torque ($-2 \times 10^8\text{ N}\cdot\text{m}$). Por efecto de los integradores del sistema, este impulso provoca que la posición estimada $\hat{\theta}_m(t)$ diverja linealmente ($-3,2 \times 10^5\text{ rad}$) y que la temperatura estimada $T^\circ_s(t)$ crezca cuadráticamente ($10^{12}\text{ }^\circ\text{C}$).
 \end{enumerate}
-\FloatBarrier
-\begin{figure}[!htbp]
-    \centering
-    \includegraphics[width=0.88\linewidth,height=0.39\textheight,keepaspectratio]{attachments/posicion con sensor real x1.png}
-    \caption{Posición Angular con y sin estimación con sensores no ideales}
-    \label{fig:posicion angular sensor no ideal}
-    \par\medskip
-    \includegraphics[width=0.88\linewidth,height=0.39\textheight,keepaspectratio]{attachments/velocidad con sensor real x1.png}
-    \caption{Velocidad Angular con y sin estimación con sensores no ideales}
-    \label{fig:velocidad angular sensor no ideal}
-\end{figure}
 
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.78\linewidth,height=0.26\textheight,keepaspectratio]{attachments/temperatura con sensor real x1.png}
     \caption{Temperatura del estator con y sin estimación, con sensores no ideales y frecuencias nominales.}
     \label{fig:temperatura-sensor-real-x1}
-    \par\medskip
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
     \includegraphics[width=0.78\linewidth,height=0.26\textheight,keepaspectratio]{attachments/Idq0 con sensor real x1.png}
     \caption{Corrientes virtuales $i_{dq0}$ con y sin estimación con sensores no ideales}
     \label{fig:corrientes virtuales sensor real}
@@ -3390,6 +3488,7 @@ Al incorporar los filtros pasa bajos con las frecuencias naturales nominales ($\
     \caption{Corrientes reales $i_{abc}$ con y sin estimación con sensores no ideales}
     \label{fig:corrientes reales sensor real}
 \end{figure}
+
 \FloatBarrier
 \paragraph{Conclusiones de simulaciones con ($\omega _n \times2$  )}
 Se evalúa el efecto de incrementar las frecuencias naturales de los sensores de posición y corriente.
@@ -3486,11 +3585,11 @@ Es posible observar que el sistema presenta una severa degradación e inestabili
 \paragraph{Simulación con $\omega_n \times 2$}\mbox{}\\
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=0.88\linewidth,height=0.39\textheight,keepaspectratio]{attachments/posicion con inversor real x2.png}
+    \includegraphics[width=0.88\linewidth,height=0.39\textheight,keepaspectratio]{attachments/inversor real posicion angular consigna suavizada x2.png}
     \caption{Posición Angular comparación con y sin estimación, con sensores no lineales e inverter no lineal con $\omega_n \times2$}
     \label{fig:inverter real posicion x2}
     \par\medskip
-    \includegraphics[width=0.88\linewidth,height=0.39\textheight,keepaspectratio]{attachments/velocidad con inversor real x2.png}
+    \includegraphics[width=0.88\linewidth,height=0.39\textheight,keepaspectratio]{attachments/inversor real velocidad angular consigna suavizada x2.png}
     \caption{Velocidad Angular comparación con y sin estimación, con sensores no lineales e inverter no lineal con $\omega_n \times2$}
     \label{fig:inverter real velocidad x2}
 \end{figure}
@@ -3545,7 +3644,7 @@ Para seleccionar $T_s$, se consideran las escalas temporales del diseño ideal d
     \qquad
     f_{\mathrm{ref}}
     =\frac{\omega_{\mathrm{ref}}}{2\pi}
-    \approx 795.77\;\mathrm{Hz}
+    \approx 800\;\mathrm{Hz}
 \end{equation}
 
 Por decisión de diseño, las dinámicas no ideales de los sensores y del actuador no se incluyen en la selección de esta frecuencia de referencia. Esta simplificación se limita al criterio inicial de muestreo y no implica eliminar dichas dinámicas del modelo de simulación. Su influencia debe considerarse al verificar la estabilidad y el desempeño del sistema discretizado.
@@ -3555,7 +3654,7 @@ El teorema de muestreo de Nyquist--Shannon establece una condición de reconstru
 Como criterio inicial, se adopta una frecuencia de muestreo diez veces mayor que la frecuencia de referencia:
 \begin{equation}
     f_s=10f_{\mathrm{ref}}
-    \approx 7957.75\;\mathrm{Hz}.
+    \approx 8\;000\;\mathrm{Hz}.
 \end{equation}
 El período correspondiente resulta:
 \begin{equation}
@@ -3563,8 +3662,8 @@ El período correspondiente resulta:
     =\frac{1}{f_s}
     =\frac{2\pi}{10\omega_{\mathrm{ref}}}
     =\frac{2\pi}{10\cdot5000}
-    \approx 1.2566\times10^{-4}\;\mathrm{s}
-    =0.12566\;\mathrm{ms}
+    \approx 1.25\times10^{-4}\;\mathrm{s}
+    =125\;\mathrm{\mu s}
 \end{equation}
 
 Este valor se utiliza como punto de partida para la implementación discreta. Su validez debe comprobarse mediante la comparación con el controlador continuo y con implementaciones de menor período de muestreo, evaluando la estabilidad, el seguimiento de la consigna, el rechazo de perturbaciones y el esfuerzo de control.
@@ -3627,17 +3726,67 @@ Finalmente, la Figura~\ref{fig:sistema-final-discretizado} presenta la integraci
 
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=\linewidth]{attachments/Sistema Final Discretizado.pdf}
+    \includegraphics[width=\linewidth]{attachments/Discreto/Sistema Final Discretizado.pdf}
     \caption{Sistema de control con controlador discreto de período $T_s=0.12566\;\mathrm{ms}$, interfaces de muestreo y retención, y modelos continuos del inversor, la planta y los sensores.}
     \label{fig:sistema-final-discretizado}
 \end{figure}
 
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.88\linewidth]{attachments/Discreto/thetam_discreto.png}
+    \par\smallskip
+    \includegraphics[width=0.88\linewidth]{attachments/Discreto/thetam_discreto_zoom.png}
+    \caption{Posición angular del motor con el controlador discreto. Vista general (arriba) y ampliación (abajo).}
+    \label{fig:discreto-posicion}
+\end{figure}
 
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.88\linewidth]{attachments/Discreto/omegam_discreto.png}
+    \par\smallskip
+    \includegraphics[width=0.88\linewidth]{attachments/Discreto/omegam_discreto_zoom.png}
+    \caption{Velocidad angular del motor con el controlador discreto. Vista general (arriba) y ampliación (abajo).}
+    \label{fig:discreto-velocidad}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.88\linewidth]{attachments/Discreto/Iq_discreto.png}
+    \par\smallskip
+    \includegraphics[width=0.88\linewidth]{attachments/Discreto/Iq_discreto_zoom.png}
+    \caption{Corriente del eje $q$ con el controlador discreto. Vista general (arriba) y ampliación (abajo).}
+    \label{fig:discreto-corriente-q}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.88\linewidth]{attachments/Discreto/consigna_tensiones_reales_discreto.png}
+    \par\smallskip
+    \includegraphics[width=0.88\linewidth]{attachments/Discreto/tensiones_reales_discreto.png}
+    \caption{Consignas de tensión trifásica (arriba) y tensiones trifásicas a la salida del inversor (abajo) con el controlador discreto.}
+    \label{fig:discreto-tensiones}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.88\linewidth]{attachments/Discreto/temperatura_discreto.png}
+    \par\smallskip
+    \includegraphics[width=0.88\linewidth]{attachments/Discreto/temperatura_discreto_zoom.png}
+    \caption{Temperatura del estator con el controlador discreto. Vista general (arriba) y ampliación (abajo).}
+    \label{fig:discreto-temperatura}
+\end{figure}
 \clearpage
 % ============================================================================= %
 \subsection{Codificación del software de control}
 
 En este apartado se implementa el algoritmo de control digital mediante un bloque \texttt{MATLAB Function} dentro del modelo de Simulink. Para ello, las operaciones de los subsistemas del controlador se expresan mediante una función principal y un conjunto de subfunciones que representan el PID de movimiento, el estimador de estado, el modulador de torque equivalente, los reguladores de corriente, las compensaciones no lineales, las transformadas de Park y los integradores discretos.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\linewidth]{attachments/MATLABFunctionBlock/SistemaMATLABFunction.pdf}
+    \caption{Diagrama del sistema de control implementado con un bloque \texttt{MATLAB Function}.}
+    \label{fig:matlab-function-sistema}
+\end{figure}
 
 La función principal recibe las referencias de posición y velocidad del eje motor, las mediciones de posición, corrientes y temperatura, las señales de configuración y una estructura denominada \texttt{p\_control}. Esta estructura reúne las ganancias, los parámetros físicos utilizados por el algoritmo y el período de muestreo $T_s$. Dentro de las funciones se utiliza el nombre \texttt{parametros} para acceder a sus campos.
 
@@ -3887,6 +4036,34 @@ end
 \end{lstlisting}
 
 La estructura modular permite identificar la correspondencia entre las operaciones del código y los subsistemas de Simulink. Las funciones auxiliares no almacenan estados propios: las memorias de los integradores se administran exclusivamente en la función principal. De esta manera, cada subsistema se evalúa una vez por período de muestreo y la actualización de los estados se realiza al finalizar el cálculo de la muestra.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.88\linewidth]{attachments/MATLABFunctionBlock/thetam_MATLABF.png}
+    \par\smallskip
+    \includegraphics[width=0.88\linewidth]{attachments/MATLABFunctionBlock/thetam_MATLABF_zoom.png}
+    \caption{Posición angular del motor con el bloque \texttt{MATLAB Function}. Vista general (arriba) y ampliación (abajo).}
+    \label{fig:matlab-function-posicion}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.88\linewidth]{attachments/MATLABFunctionBlock/omegam_MATLABF.png}
+    \par\smallskip
+    \includegraphics[width=0.88\linewidth]{attachments/MATLABFunctionBlock/omegam_MATLABF_zoom.png}
+    \caption{Velocidad angular del motor con el bloque \texttt{MATLAB Function}. Vista general (arriba) y ampliación (abajo).}
+    \label{fig:matlab-function-velocidad}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.88\linewidth]{attachments/MATLABFunctionBlock/temperatura_MATLABF.png}
+    \par\smallskip
+    \includegraphics[width=0.88\linewidth]{attachments/MATLABFunctionBlock/temperatura_MATLABF_zoom.png}
+    \caption{Temperatura del estator con el bloque \texttt{MATLAB Function}. Vista general (arriba) y ampliación (abajo).}
+    \label{fig:matlab-function-temperatura}
+\end{figure}
+
 
 \clearpage
 % ============================================================================= %
