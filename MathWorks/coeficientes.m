@@ -9,7 +9,7 @@ init_theta      = 0;
 init_Iq         = 0;
 init_Id         = 0;
 init_I0         = 0;
-init_Ts         = 0;
+init_Ts         = 20;
 %[text] ## Sistema de la Carga
 %[text] ### Coeficientes
 b_l         = 0.1;                          % Incert +- 0.03
